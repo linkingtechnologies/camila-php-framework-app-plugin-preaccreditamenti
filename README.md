@@ -117,9 +117,9 @@ e **non raggiungibile dal web**: contiene il database, i file caricati e i log.
 ### 3.2 Inizializzare
 
 Il pacchetto delle Release usa MySQL e al posto dei dati di accesso contiene un segnaposto. **Prima di tutto**
-vanno scritti i dati veri sul server, in `app/preaccreditamenti/var/1270014001.inc.php`: la stessa stringa
-`mysql://utente:password@host:porta/nome_database` in **tutte** le righe `CAMILA_DB_DSN` e `CAMILA_AUTH_DSN`
-(due per nome). Il database deve esistere già.
+vanno scritti i dati veri sul server, in `app/preaccreditamenti/var/database-config.inc.php`: la stringa
+`mysql://utente:password@host:porta/nome_database` si scrive una sola volta, nella riga `$dsn`, e vale sia per
+l'applicazione sia per l'autenticazione. Il database deve esistere già.
 
 1. Aprire una sola volta `https://www.example.com/app/preaccreditamenti/install.php`: crea le tabelle.
    **Eseguirlo di nuovo azzera i dati.**
