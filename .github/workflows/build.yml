@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 30
     steps:
       # the build scripts; they download this plugin themselves
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: linkingtechnologies/peichp
 
@@ -92,7 +92,7 @@ jobs:
           page=$(curl -sfL http://127.0.0.1:8000/app/preaccreditamenti/) || { cat "$RUNNER_TEMP/server.log"; exit 1; }
           grep -q "Nome utente" <<< "$page" || { echo "no login page"; cat "$RUNNER_TEMP/server.log"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: preaccreditamenti-win
           path: preaccreditamenti-win-local-nginx-*.zip
@@ -106,7 +106,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: preaccreditamenti-win
 
