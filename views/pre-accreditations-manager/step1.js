@@ -227,6 +227,7 @@ async function openNewEventModal() {
   state.step1.eventEdit.error = null;
   state.step1.eventEdit.saving = false;
   state.step1.eventEdit.form = {
+    codice: "",
     nome: "",
     "data-inizio": "",
     "data-fine": "",
@@ -280,7 +281,8 @@ async function saveEventEditModal() {
       return;
     }
 
-    if (!String(state.event?.codice ?? "").trim() && f.codice) patch.codice = f.codice;
+    const code = String(f.codice || "").trim();
+    if (!String(state.event?.codice ?? "").trim() && code) patch.codice = await checkTypedCode(code);
 
     await client.table("eventi").update(state.eventId, patch);
 
@@ -306,17 +308,26 @@ async function freeEventCode() {
   const alphabet = "ACDEFGHJKLMNPQRTUWXY3479";
   for (let attempt = 0; attempt < 12; attempt++) {
     const code = Array.from({ length: 5 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
-    const used = await client.table("eventi").list({
-      filters: [client.filter("codice", "eq", code)],
-      size: 1,
-    });
-    if (!normalizeListResponse(used).length) return code;
+    if (!(await isEventCodeUsed(code))) return code;
   }
   throw new Error("Nessun codice disponibile: riprova.");
 }
 
-// Events entered from the sheet or imported may have no code: "Modifica evento"
-// proposes one, saved together with the other fields.
+async function isEventCodeUsed(code) {
+  const used = await client.table("eventi").list({
+    filters: [client.filter("codice", "eq", code)],
+    size: 1,
+  });
+  return normalizeListResponse(used).length > 0;
+}
+
+// A code typed by hand must not belong to another event.
+async function checkTypedCode(code) {
+  if (await isEventCodeUsed(code)) throw new Error("Esiste già un evento con questo codice.");
+  return code;
+}
+
+// "Genera codice": proposes a free code, saved together with the other fields.
 async function proposeEventCode() {
   const edit = state.step1.eventEdit;
   edit.error = null;
@@ -342,9 +353,12 @@ async function createEvent(f, fields) {
   });
   if (normalizeListResponse(same).length) throw new Error("Esiste già un evento con questo nome.");
 
+  const typed = String(f.codice || "").trim();
+  const codice = typed ? await checkTypedCode(typed) : await freeEventCode();
+
   const res = await client.table("eventi").create({
     ...fields,
-    codice: await freeEventCode(),
+    codice,
     nome,
   });
   const id = res?.data ?? res;
@@ -359,7 +373,8 @@ function renderEditEventModal() {
 
   const err = state.step1.eventEdit.error;
   const currentStatus = normalizeEventStatus(f?.["stato-preaccreditamento"]);
-
+  // the code already on the event: once there, it is not changed from here
+  const savedCode = state.isNew ? "" : String(state.event?.codice ?? "").trim();
 
   return html`
     <div class="modal is-active">
@@ -383,9 +398,45 @@ function renderEditEventModal() {
             : null}
 
           <div class="columns is-multiline is-variable is-2">
+            <div class="column ${state.isNew ? "is-4" : "is-12"}">
+              <label class="label is-small">Codice</label>
+              <div class="field has-addons mb-1">
+                <div class="control ${state.isNew ? "is-expanded" : ""}">
+                  <input
+                    class="input is-small"
+                    type="text"
+                    maxlength="255"
+                    .value=${String(f?.codice ?? "")}
+                    ?readonly=${!!savedCode}
+                    ?disabled=${disabled}
+                    @input=${(e) => { f.codice = e?.target?.value ?? ""; render(view(), root); }}
+                  />
+                </div>
+                ${!savedCode
+                  ? html`
+                      <div class="control">
+                        <button
+                          type="button"
+                          class="button is-small ${state.step1.eventEdit.codeBusy ? "is-loading" : ""}"
+                          ?disabled=${disabled || state.step1.eventEdit.codeBusy}
+                          @click=${proposeEventCode}
+                        >
+                          Genera codice
+                        </button>
+                      </div>
+                    `
+                  : null}
+              </div>
+              ${state.isNew
+                ? html`<p class="help">Se lo lasci vuoto lo assegna il sistema.</p>`
+                : !savedCode && f?.codice
+                  ? html`<p class="help">Il codice si registra con <strong>Salva</strong>.</p>`
+                  : null}
+            </div>
+
             ${state.isNew
               ? html`
-                  <div class="column is-12">
+                  <div class="column is-8">
                     <div class="field">
                       <label class="label is-small">Nome</label>
                       <div class="control">
@@ -401,33 +452,7 @@ function renderEditEventModal() {
                     </div>
                   </div>
                 `
-              : html`
-                  <div class="column is-12">
-                    <label class="label is-small">Codice</label>
-                    <div class="field has-addons mb-1">
-                      <div class="control">
-                        <input class="input is-small" type="text" readonly .value=${String(f?.codice ?? "")} />
-                      </div>
-                      ${!f?.codice
-                        ? html`
-                            <div class="control">
-                              <button
-                                type="button"
-                                class="button is-small ${state.step1.eventEdit.codeBusy ? "is-loading" : ""}"
-                                ?disabled=${disabled || state.step1.eventEdit.codeBusy}
-                                @click=${proposeEventCode}
-                              >
-                                Genera codice
-                              </button>
-                            </div>
-                          `
-                        : null}
-                    </div>
-                    ${f?.codice && !String(state.event?.codice ?? "").trim()
-                      ? html`<p class="help">Il codice si registra con <strong>Salva</strong>.</p>`
-                      : null}
-                  </div>
-                `}
+              : null}
 
             <div class="column is-4">
               <div class="field">

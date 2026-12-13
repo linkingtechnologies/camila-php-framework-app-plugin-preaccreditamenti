@@ -204,12 +204,12 @@ Il pulsante **Nuovo evento** della home (solo amministratori) apre la SPA senza 
 modifica vuota. Serve il permesso di inserimento su `eventi`.
 
 - **Nome** obbligatorio e non già usato: collega i preaccreditamenti al loro evento.
-- **Codice** assegnato dal sistema, non si scrive a mano: 5 caratteri casuali, con lo stesso alfabeto del
-  codice intervento di segreteria-campo (`ACDEFGHJKLMNPQRTUWXY3479`, senza le coppie che si confondono a voce
-  o scritte). La SPA controlla con una `list` filtrata che sia libero, con al massimo 12 tentativi; se il
-  controllo fallisce l'evento non si crea. Gli eventi inseriti dalla scheda o importati non lo ricevono: in
-  «Modifica evento», se il campo è vuoto, **Genera codice** ne propone uno che si salva con **Salva**. Un
-  codice esistente non si riscrive.
+- **Codice**, in «Nuovo evento» e in «Modifica evento»: in sola lettura se l'evento ne ha già uno (non si
+  riscrive), altrimenti si può scrivere a mano o creare con **Genera codice**; un codice già usato viene rifiutato.
+  Il codice generato è di 5 caratteri casuali, con lo stesso alfabeto del codice intervento di segreteria-campo
+  (`ACDEFGHJKLMNPQRTUWXY3479`, senza le coppie che si confondono a voce o scritte), verificato con una `list`
+  filtrata, al massimo 12 tentativi; se il controllo fallisce non si salva. In un evento nuovo lasciato senza
+  codice lo assegna la creazione. Gli eventi inseriti dalla scheda o importati possono restare senza.
 - Dopo la creazione la pagina si ricarica su `custom=<id>`; **Annulla** torna alla home.
 
 ### 5.6 Step 2 — Lista risorse

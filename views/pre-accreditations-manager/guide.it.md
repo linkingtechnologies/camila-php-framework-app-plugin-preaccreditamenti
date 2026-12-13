@@ -11,9 +11,9 @@ stesso nome; la può usare solo un amministratore. **Nome**, **Data inizio** e *
 sono obbligatori, e il nome non può essere quello di un altro evento. Lo stato proposto è
 *Aperto*: con **Crea evento** il preaccreditamento è subito aperto alle organizzazioni.
 
-Il codice dell'evento non si scrive: lo assegna il sistema, 5 caratteri facili da dettare. Un evento
-senza codice (inserito dalla scheda o importato) lo può avere da **Modifica evento**, con **Genera
-codice**: si registra con **Salva**.
+Il **Codice** lo puoi scrivere o creare con **Genera codice** (5 caratteri facili da dettare); se lo lasci
+vuoto lo assegna il sistema quando crei l'evento. Non può essere quello di un altro evento. In **Modifica
+evento** un codice già presente si legge soltanto; se manca lo puoi aggiungere, e si registra con **Salva**.
 
 Per poter salvare i preaccreditamenti servono anche almeno un turno e un servizio: scrivili in
 **Turni** e **Servizi**, con **Aggiungi**. Dopo la creazione la pagina mostra l'evento nuovo;
