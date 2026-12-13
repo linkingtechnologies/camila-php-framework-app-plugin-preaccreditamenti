@@ -19,10 +19,4 @@
   <pages></pages>
   <admin>true</admin>
  </tab>
- <tab>
-  <id>help</id>
-  <title>AIUTO</title>
-  <url>?dashboard=help</url>
-  <pages></pages>
- </tab>
 </menu>
