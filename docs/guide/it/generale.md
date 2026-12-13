@@ -13,7 +13,8 @@ In cima alla pagina ci sono i tab. Il lavoro si fa in due:
 - *DATABASE RISORSE*: l'anagrafica permanente di volontari, mezzi e materiali, da cui il
   preaccreditamento prende i nominativi.
 
-Il tab *AIUTO* apre il manuale.
+Il tab *AIUTO* apre il manuale. Da lì, con *Importa dati esempio*, un amministratore può caricare
+dati finti di prova (anagrafiche ed eventi): la pagina ha il suo "?" con le istruzioni.
 
 ## Il percorso {#percorso}
 

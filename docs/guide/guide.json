@@ -12,7 +12,6 @@
       "source": ["event.inc.php", "views/pre-accreditations-manager/step2.js"] },
     { "view": "pre-accreditations-summary", "title": "Riepilogo preaccreditamenti", "group": "Preaccreditamenti", "page": false },
     { "view": "dashboards/expired-events", "title": "Archivio preaccreditamenti", "group": "Preaccreditamenti" },
-    { "view": "resource-manager", "title": "Database risorse", "group": "Anagrafiche" },
-    { "view": "dashboards/import-wizard", "title": "Importazione dati esempio", "group": "Aiuto" }
+    { "view": "resource-manager", "title": "Database risorse", "group": "Anagrafiche" }
   ]
 }

@@ -16,6 +16,6 @@
   <id>help</id>
   <title>AIUTO</title>
   <url>?dashboard=help</url>
-  <pages>import-wizard</pages>
+  <pages></pages>
  </tab>
 </menu>
