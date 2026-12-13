@@ -19,7 +19,7 @@ $eSheet = $camilaWT->getWorktableSheetId('EVENTI');
 
 $camilaUI->openBox();
 
-$camilaUI->insertWarning('Lavori in corso per migliorare la sezione DB RISORSE. Contattare il referente segreteria CMP di zona per supporto sull\'utilizzo della nuova interfaccia.');
+//$camilaUI->insertWarning('Lavori in corso per migliorare la sezione DB RISORSE. Contattare il referente segreteria CMP di zona per supporto sull\'utilizzo della nuova interfaccia.');
 
 $today = date('Y-m-d');
 $query = 'SELECT Id, ${Eventi.Nome}, ${Eventi.Data Inizio}, ${Eventi.Data Fine}, ${Eventi.Descrizione}, ${Eventi.Stato Preaccreditamento} FROM ${Eventi} WHERE ${Eventi.Stato Preaccreditamento}=\'Aperto\' OR (${Eventi.Stato Preaccreditamento}=\'Chiuso\' AND ${Eventi.Data Fine} >= \'' . $today . '\') ORDER BY ${Eventi.Data Inizio} DESC';
