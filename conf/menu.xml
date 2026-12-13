@@ -13,6 +13,13 @@
   <pages></pages>
  </tab>
  <tab>
+  <id>config</id>
+  <title>CONFIGURAZIONE</title>
+  <url>?dashboard=config</url>
+  <pages></pages>
+  <admin>true</admin>
+ </tab>
+ <tab>
   <id>help</id>
   <title>AIUTO</title>
   <url>?dashboard=help</url>
