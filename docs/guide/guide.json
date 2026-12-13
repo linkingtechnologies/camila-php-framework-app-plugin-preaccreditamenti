@@ -1,0 +1,18 @@
+{
+  "default": "it",
+  "languages": ["it"],
+  "general": {"it": "docs/guide/it/generale.md"},
+  "guides": [
+    { "view": "dashboards/home", "title": "Eventi aperti", "group": "Preaccreditamenti", "page": "home" },
+    { "view": "pre-accreditations-manager", "title": "Preaccreditamento", "group": "Preaccreditamenti", "page": false },
+    { "view": "dashboards/pre-accreditations-documents", "title": "Modulistica ed esportazioni", "group": "Preaccreditamenti", "page": false },
+    { "view": "dashboards/event-by-service", "title": "Volontari per servizio", "group": "Preaccreditamenti", "page": false,
+      "source": ["event.inc.php"] },
+    { "view": "dashboards/event-by-overnight-stay", "title": "Pernottamenti", "group": "Preaccreditamenti", "page": false,
+      "source": ["event.inc.php", "views/pre-accreditations-manager/step2.js"] },
+    { "view": "pre-accreditations-summary", "title": "Riepilogo preaccreditamenti", "group": "Preaccreditamenti", "page": false },
+    { "view": "dashboards/expired-events", "title": "Archivio preaccreditamenti", "group": "Preaccreditamenti" },
+    { "view": "resource-manager", "title": "Database risorse", "group": "Anagrafiche" },
+    { "view": "dashboards/import-wizard", "title": "Importazione dati esempio", "group": "Aiuto" }
+  ]
+}

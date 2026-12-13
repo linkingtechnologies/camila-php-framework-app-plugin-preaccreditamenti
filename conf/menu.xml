@@ -12,4 +12,10 @@
   <url>?dashboard=resource-manager</url>
   <pages></pages>
  </tab>
+ <tab>
+  <id>help</id>
+  <title>AIUTO</title>
+  <url>?dashboard=help</url>
+  <pages>import-wizard</pages>
+ </tab>
 </menu>

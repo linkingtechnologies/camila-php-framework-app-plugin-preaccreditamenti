@@ -78,25 +78,17 @@ errorStep2:        String | null
 
 ```js
 // app-pre-accreditations-manager.js
-function getQueryParam(name) { ... }
-function lockBrowserBack() {
-  window.history.pushState(null, "", window.location.href);
-  window.addEventListener("popstate", () => window.location.reload());
-}
-async function init() {
-  lockBrowserBack();
-  state.eventId = getQueryParam("custom");
-  if (!state.eventId) { /* mostra warning, blocca */ return; }
-  state.event = await client.table("eventi").read(state.eventId);
-  if (!state.event) { /* mostra errore */ return; }
-  goTo(1);
-}
-async function goTo(step) {
-  state.step = step;
-  const mod = await import(`./views/pre-accreditations-manager/step${step}.js`);
-  render(mod.view(state, dispatch), root);
-}
+lockBrowserBack();   // Indietro ricarica la pagina, che riparte dallo step 1
+mountSpa({
+  view: "pre-accreditations-manager",
+  steps: 2,
+  loading: "spinner",
+  state: { eventId: /* ?custom= */, event: null, /* ... */ },
+});
 ```
+
+Avvio, `goTo()`, indicatore di attesa e messaggi di errore sono quelli comuni di
+`app-boot.js`. L'evento lo legge lo step 1 (`eventi.read(eventId)`).
 
 ### 4.2 ACC_CONFIG (step 2)
 
@@ -266,7 +258,7 @@ await client.table("volontari-evento").remove(id);
 
 | File | Ruolo |
 |---|---|
-| `app-pre-accreditations-manager.js` | Entry point: init, stato globale, goTo(), lockBrowserBack() |
+| `app-pre-accreditations-manager.js` | Entry point: stato iniziale, lockBrowserBack(), `mountSpa()` (vedi `app-boot.js`) |
 | `views/pre-accreditations-manager/step1.js` | Vista consultazione accreditati (sola lettura + org-picker) |
 | `views/pre-accreditations-manager/step2.js` | Editor preaccreditamento per org: draft, ACC_CONFIG, syncAccTable() |
 | `pre-accreditations-manager.inc.php` | Mount PHP via `mountMiniApp()` |

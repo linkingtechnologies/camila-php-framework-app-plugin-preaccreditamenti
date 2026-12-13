@@ -1,12 +1,11 @@
 # Database risorse {#top}
 
 L'anagrafica *permanente* di volontari, mezzi e materiali: esiste prima
-dell'evento e resta dopo. Qui la consulti, la correggi e la completi. Si apre da
-*Anagrafiche*, con quattro pulsanti — Database volontari, Database mezzi, Database
-materiali e Database organizzazioni — che aprono la stessa pagina sulla scheda corrispondente.
+dell'evento e resta dopo. Qui la consulti, la correggi e la completi. Si apre dal tab
+*DATABASE RISORSE*.
 
-Non è l'elenco di chi è presente a campo: quello lo scrive il [Check-in
-massivo](guide:massive-check-in) su altre tabelle. Qui le persone e i mezzi sono
+Non è l'elenco dei preaccreditati a un evento: quello si compila con il [Gestore
+preaccreditamenti](guide:pre-accreditations-manager) su altre tabelle. Qui le persone e i mezzi sono
 registrati con l'organizzazione di appartenenza, a prescindere da un evento.
 
 Sono due passi: l'elenco, poi la scheda di una risorsa.
@@ -21,8 +20,7 @@ e **Materiali**; poi i filtri e la tabella.
 
 La prima scheda dà il colpo d'occhio: quanti volontari, quanti mezzi e quanti materiali
 sono registrati nell'anagrafica, in tre riquadri con il numero in grande. Si apre per
-prima quando entri senza scegliere una scheda; i pulsanti *Database volontari*,
-*Database mezzi*, *Database materiali* e *Database organizzazioni* continuano ad aprire direttamente la loro.
+prima quando entri senza scegliere una scheda.
 
 - **Organizzazione**: la tendina e la lente sono le stesse delle altre schede. Scegliendo
   un'organizzazione i numeri sono i suoi, e sotto ciascuno vedi *su N in totale*. Se il
