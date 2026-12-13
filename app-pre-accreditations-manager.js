@@ -3,8 +3,8 @@
 // Entry point only, plus what is specific to this wizard: the event id from the
 // URL, the initial state and the browser Back lock. The shared bootstrap lives in
 // app-boot.js and is imported dynamically with the version in the query string:
-// mountMiniApp() emits this file's <script> tag without one, so the browser caches
-// it forever and a static import would freeze app-boot.js with it.
+// a static import carries none, so the browser could keep serving an old
+// app-boot.js.
 const VERSION = window.APP_CONFIG?.version || Date.now();
 
 // Back would leave a half-filled step behind: reload the page instead, which
