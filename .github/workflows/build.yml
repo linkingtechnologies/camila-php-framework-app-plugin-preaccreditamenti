@@ -165,8 +165,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cat > notes.md <<'EOF'
+          ### Windows, in locale (`win-local-nginx`)
+
+          Estrarre lo ZIP e avviare `avvia_server.bat`.
+
+          ### Server con PHP 8.3 e MySQL (`remote`)
+
+          1. Copiare il contenuto dello ZIP nella cartella web del server.
+          2. Scrivere i dati di MySQL in `app/preaccreditamenti/var/1270014001.inc.php`, in tutte le righe `CAMILA_DB_DSN` e `CAMILA_AUTH_DSN`.
+          3. Aprire una sola volta `app/preaccreditamenti/install.php`, poi cancellarlo insieme a `app/preaccreditamenti/plugins/preaccreditamenti/tables/camila_users.csv`.
+
+          **Cambiare le password iniziali prima di dare accesso.**
+          EOF
+          printf '\n[Istruzioni complete](https://github.com/%s/blob/%s/README.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> notes.md
+
           gh release create "preaccreditamenti-$(date +%Y-%m-%d)-$GITHUB_RUN_NUMBER" \
             preaccreditamenti-*.zip \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "ProtezioNET - Preaccreditamenti $(date +%Y-%m-%d)" \
-            --notes "win-local-nginx: per Windows, estrarre e avviare avvia_server.bat. remote: per un server con PHP 8.3 e MySQL; prima di aprire install.php scrivere i dati del database in tutte le righe CAMILA_DB_DSN e CAMILA_AUTH_DSN di app/preaccreditamenti/var/1270014001.inc.php, poi cancellare install.php. In entrambi i casi cambiare le password iniziali prima di dare accesso."
+            --notes-file notes.md
