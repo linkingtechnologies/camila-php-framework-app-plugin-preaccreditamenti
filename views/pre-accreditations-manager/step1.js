@@ -1606,7 +1606,7 @@ function renderGroupedGeneric(rowsRaw, tab, title, keyGetter) {
 ${canEditEvent
   ? html`
       <button class="button is-warning is-small" @click=${openEditEventModal}>
-        Modifica evento (non usare per ora)
+        Modifica evento
       </button>
     `
   : null}
