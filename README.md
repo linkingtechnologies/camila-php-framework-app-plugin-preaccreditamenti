@@ -14,7 +14,6 @@ tiene le anagrafiche permanenti. L'interfaccia è in italiano.
 2. [Utilizzo in locale (Windows)](#2-utilizzo-in-locale-windows)
 3. [Installazione su server remoto](#3-installazione-su-server-remoto)
 4. [Primo accesso](#4-primo-accesso)
-5. [Installazione su un'applicazione Camila esistente](#5-installazione-su-unapplicazione-camila-esistente)
 
 ---
 
@@ -60,7 +59,7 @@ Con **SQLite**:
 ```sh
 ./build-worktable-app.sh remote preaccreditamenti it \
   "ProtezioNET - Preaccreditamenti" "Preaccreditamenti" "ProtezioNET" \
-  "preaccreditamenti"
+  "worktable,preaccreditamenti"
 ```
 
 Con **MySQL** si aggiunge in fondo la stringa di connessione al database del server:
@@ -68,13 +67,12 @@ Con **MySQL** si aggiunge in fondo la stringa di connessione al database del ser
 ```sh
 ./build-worktable-app.sh remote preaccreditamenti it \
   "ProtezioNET - Preaccreditamenti" "Preaccreditamenti" "ProtezioNET" \
-  "preaccreditamenti" "mysql://utente:password@host:porta/nome_database"
+  "worktable,preaccreditamenti" "mysql://utente:password@host:porta/nome_database"
 ```
 
 In questo caso il pacchetto contiene la password del database: non va condiviso né pubblicato.
 
-Si ottiene il file `preaccreditamenti-remote-AAAA-MM-GG.zip`. Per avere sul server anche l'importazione dei
-dati di esempio, indicare `"worktable,preaccreditamenti"` come elenco dei plugin.
+Si ottiene il file `preaccreditamenti-remote-AAAA-MM-GG.zip`.
 
 ---
 
@@ -142,28 +140,12 @@ Le password iniziali non sono scritte qui e sono uguali in tutte le installazion
 una in comune): **vanno cambiate prima di dare accesso all'applicazione**.
 
 Per provare l'applicazione con dati di esempio, un amministratore usa **Configurazione → Importa dati
-esempio** (richiede il plugin
-[worktable](https://github.com/linkingtechnologies/camila-php-framework-app-plugin-worktable)).
-
----
-
-## 5. Installazione su un'applicazione Camila esistente
-
-Copiare questo repository in `app/<app>/plugins/preaccreditamenti/`, poi da `app/<app>/`:
-
-```sh
-php cli.php init-plugin preaccreditamenti it
-php cli.php generate-plugin-docs preaccreditamenti it
-```
-
-Per l'importazione dei dati di esempio serve anche il plugin
-[worktable](https://github.com/linkingtechnologies/camila-php-framework-app-plugin-worktable).
+esempio**.
 
 ---
 
 ## Documentazione
 
-* Utenti: le guide delle pagine (`views/*/guide.it.md`) e `docs/`.
 * Sviluppatori: [AGENTS.md](AGENTS.md) (in inglese) e `specs/`.
 * Regole comuni a tutti i plugin:
   [linee guida SPA](https://github.com/linkingtechnologies/camila-php-framework/blob/master/camila/specs/framework/plugin-spa-guidelines.md).
