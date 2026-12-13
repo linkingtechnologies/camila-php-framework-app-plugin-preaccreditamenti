@@ -1,5 +1,8 @@
 # ProtezioNET – Preaccreditamenti
 
+[![PHP](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Flinkingtechnologies%2Fpeichp%2Fmain%2Fbuild-worktable-app.sh&search=PHP_VERSION%3D%22%28%5B0-9.%5D%2B%29%22&replace=%241&label=PHP&color=777bb4)](https://github.com/linkingtechnologies/peichp/blob/main/build-worktable-app.sh)
+[![nginx](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2Flinkingtechnologies%2Fpeichp%2Fmain%2Fbuild-worktable-app.sh&search=NGINX_VERSION%3D%22%28%5B0-9.%5D%2B%29%22&replace=%241&label=nginx&color=009639)](https://github.com/linkingtechnologies/peichp/blob/main/build-worktable-app.sh)
+
 Preaccreditamento di volontari, mezzi e materiali agli eventi di Protezione Civile: le organizzazioni
 indicano le risorse disponibili per turno e servizio, chi coordina vede i totali, stampa la modulistica e
 tiene le anagrafiche permanenti. L'interfaccia è in italiano.
