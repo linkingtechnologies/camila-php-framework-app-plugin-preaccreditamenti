@@ -28,6 +28,9 @@ import(`./app-boot.js?v=${VERSION}`).then(({ mountSpa }) =>
     loading: "spinner",
     state: {
       eventId: new URL(window.location.href).searchParams.get("custom"),
+      // ?new=1 (and no event id): the page starts by creating an event
+      isNew: new URL(window.location.href).searchParams.get("new") === "1" &&
+        !new URL(window.location.href).searchParams.get("custom"),
       event: null,
 
       activeTab: "volontari",

@@ -198,6 +198,20 @@ Condizione per mostrare "Modifica preaccreditamento":
 event?.["stato"] === "Aperto"   // valore da eventi, verificato contro stati-preaccreditamento
 ```
 
+### 5.5 bis Nuovo evento (`?new=1`)
+
+Il pulsante **Nuovo evento** della home (solo amministratori) apre la SPA senza evento, con la finestra di
+modifica vuota. Serve il permesso di inserimento su `eventi`.
+
+- **Nome** obbligatorio e non già usato: collega i preaccreditamenti al loro evento.
+- **Codice** assegnato dal sistema, non si scrive a mano: 5 caratteri casuali, con lo stesso alfabeto del
+  codice intervento di segreteria-campo (`ACDEFGHJKLMNPQRTUWXY3479`, senza le coppie che si confondono a voce
+  o scritte). La SPA controlla con una `list` filtrata che sia libero, con al massimo 12 tentativi; se il
+  controllo fallisce l'evento non si crea. Gli eventi inseriti dalla scheda o importati non lo ricevono: in
+  «Modifica evento», se il campo è vuoto, **Genera codice** ne propone uno che si salva con **Salva**. Un
+  codice esistente non si riscrive.
+- Dopo la creazione la pagina si ricarica su `custom=<id>`; **Annulla** torna alla home.
+
 ### 5.6 Step 2 — Lista risorse
 
 Ogni risorsa è una box Bulma con:

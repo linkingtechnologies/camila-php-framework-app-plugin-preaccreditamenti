@@ -3,6 +3,11 @@
 È la pagina di partenza del tab *PREACCREDITAMENTI*: elenca gli eventi con il
 preaccreditamento aperto, e quelli chiusi che non sono ancora finiti.
 
+## Aggiungere un evento {#nuovo}
+
+**Nuovo evento**, in alto al centro, c'è solo per gli amministratori: apre la pagina del
+preaccreditamento con la finestra per [creare l'evento](guide:pre-accreditations-manager#nuovo).
+
 ## I pulsanti di un evento {#pulsanti}
 
 - **Preaccreditamento**: apre il [preaccreditamento](guide:pre-accreditations-manager)

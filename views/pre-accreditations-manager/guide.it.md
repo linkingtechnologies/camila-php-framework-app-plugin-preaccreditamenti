@@ -4,6 +4,21 @@ Qui registri chi è atteso a un evento: volontari, mezzi e materiali, con i turn
 servizio di ciascuno. Si apre dagli [eventi aperti](guide:dashboards/home). Sono due passi:
 cosa è già accreditato, poi la modifica per una organizzazione.
 
+## Creare un evento {#nuovo}
+
+Da **Nuovo evento**, negli [eventi aperti](guide:dashboards/home), si apre la finestra con lo
+stesso nome; la può usare solo un amministratore. **Nome**, **Data inizio** e **Data fine**
+sono obbligatori, e il nome non può essere quello di un altro evento. Lo stato proposto è
+*Aperto*: con **Crea evento** il preaccreditamento è subito aperto alle organizzazioni.
+
+Il codice dell'evento non si scrive: lo assegna il sistema, 5 caratteri facili da dettare. Un evento
+senza codice (inserito dalla scheda o importato) lo può avere da **Modifica evento**, con **Genera
+codice**: si registra con **Salva**.
+
+Per poter salvare i preaccreditamenti servono anche almeno un turno e un servizio: scrivili in
+**Turni** e **Servizi**, con **Aggiungi**. Dopo la creazione la pagina mostra l'evento nuovo;
+per correggerlo c'è **Modifica evento**. **Annulla** torna agli eventi senza creare niente.
+
 ## Passo 1 — Cosa è già accreditato {#passo-1}
 
 In alto vedi l'evento. Sotto, le schede **Volontari**, **Mezzi** e **Materiali** elencano

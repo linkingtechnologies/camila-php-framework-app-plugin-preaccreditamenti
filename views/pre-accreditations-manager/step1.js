@@ -167,6 +167,8 @@ function normalizeInfoExtra(list) {
 function validateEventEditForm(f) {
   if (!f) return { ok: false, msg: "Form non inizializzata." };
 
+  if (state.isNew && !String(f.nome || "").trim()) return { ok: false, msg: "Nome obbligatorio." };
+
   const di = String(f["data-inizio"] || "").trim();
   const df = String(f["data-fine"] || "").trim();
 
@@ -200,6 +202,7 @@ async function openEditEventModal() {
   state.step1.eventEdit.saving = false;
 
   state.step1.eventEdit.form = {
+    codice: String(state.event.codice ?? "").trim(),
     "data-inizio": state.event["data-inizio"] ?? "",
     "data-fine": state.event["data-fine"] ?? "",
     descrizione: state.event.descrizione ?? "",
@@ -213,7 +216,36 @@ async function openEditEventModal() {
   render(view(), root);
 }
 
+// Creating an event: the same window as "Modifica evento", plus code and name.
+async function openNewEventModal() {
+  await ensureTablePerms("eventi");
+  if (!state.step1.perms?.eventi?.create) {
+    render(view(), root);
+    return;
+  }
+
+  state.step1.eventEdit.error = null;
+  state.step1.eventEdit.saving = false;
+  state.step1.eventEdit.form = {
+    nome: "",
+    "data-inizio": "",
+    "data-fine": "",
+    descrizione: "",
+    "stato-preaccreditamento": normalizeEventStatus(""),
+    servizi: [],
+    turni: [],
+    "informazioni-aggiuntive": [],
+  };
+  state.step1.eventEdit.open = true;
+  render(view(), root);
+}
+
 function closeEditEventModal() {
+  // there is no event to show behind a new one: back to the list
+  if (state.isNew) {
+    window.location.href = "./?dashboard=home";
+    return;
+  }
   state.step1.eventEdit.open = false;
   state.step1.eventEdit.error = null;
   render(view(), root);
@@ -243,6 +275,13 @@ async function saveEventEditModal() {
       "informazioni-aggiuntive": toCsv(normalizeInfoExtra(f["informazioni-aggiuntive"])),
     };
 
+    if (state.isNew) {
+      await createEvent(f, patch);
+      return;
+    }
+
+    if (!String(state.event?.codice ?? "").trim() && f.codice) patch.codice = f.codice;
+
     await client.table("eventi").update(state.eventId, patch);
 
     // aggiorna stato locale per UI immediata (deterministico)
@@ -260,6 +299,58 @@ async function saveEventEditModal() {
   }
 }
 
+// Code of a new event: 5 random capitals, like the intervention code of the
+// segreteria-campo plugin. The alphabet drops what gets confused when dictated or
+// written by hand (B/8, I/1, O/0, S/5, Z/2, V/U, G/6). Random, not a counter.
+async function freeEventCode() {
+  const alphabet = "ACDEFGHJKLMNPQRTUWXY3479";
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const code = Array.from({ length: 5 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
+    const used = await client.table("eventi").list({
+      filters: [client.filter("codice", "eq", code)],
+      size: 1,
+    });
+    if (!normalizeListResponse(used).length) return code;
+  }
+  throw new Error("Nessun codice disponibile: riprova.");
+}
+
+// Events entered from the sheet or imported may have no code: "Modifica evento"
+// proposes one, saved together with the other fields.
+async function proposeEventCode() {
+  const edit = state.step1.eventEdit;
+  edit.error = null;
+  edit.codeBusy = true;
+  render(view(), root);
+  try {
+    edit.form.codice = await freeEventCode();
+  } catch (e) {
+    edit.error = e;
+  } finally {
+    edit.codeBusy = false;
+    render(view(), root);
+  }
+}
+
+// The name links the accreditations to their event, so it must not be used twice.
+// The API does not check it: look before creating, then reload on the new event.
+async function createEvent(f, fields) {
+  const nome = String(f.nome || "").trim();
+  const same = await client.table("eventi").list({
+    filters: [client.filter("nome", "eq", nome)],
+    size: 1,
+  });
+  if (normalizeListResponse(same).length) throw new Error("Esiste già un evento con questo nome.");
+
+  const res = await client.table("eventi").create({
+    ...fields,
+    codice: await freeEventCode(),
+    nome,
+  });
+  const id = res?.data ?? res;
+  window.location.replace(`./?dashboard=pre-accreditations-manager&custom=${encodeURIComponent(id)}`);
+}
+
 function renderEditEventModal() {
   if (!state.step1.eventEdit.open) return null;
 
@@ -272,11 +363,12 @@ function renderEditEventModal() {
 
   return html`
     <div class="modal is-active">
-      <div class="modal-background" @click=${closeEditEventModal}></div>
+      <!-- a click outside must not throw away a new event half typed -->
+      <div class="modal-background" @click=${state.isNew ? null : closeEditEventModal}></div>
 
       <div class="modal-card" style="width: 860px; max-width: calc(100vw - 24px);">
         <header class="modal-card-head">
-          <p class="modal-card-title">Modifica evento</p>
+          <p class="modal-card-title">${state.isNew ? "Nuovo evento" : "Modifica evento"}</p>
           <button class="delete" aria-label="close" @click=${closeEditEventModal}></button>
         </header>
 
@@ -291,6 +383,52 @@ function renderEditEventModal() {
             : null}
 
           <div class="columns is-multiline is-variable is-2">
+            ${state.isNew
+              ? html`
+                  <div class="column is-12">
+                    <div class="field">
+                      <label class="label is-small">Nome</label>
+                      <div class="control">
+                        <input
+                          class="input is-small"
+                          type="text"
+                          maxlength="100"
+                          .value=${String(f?.nome ?? "")}
+                          ?disabled=${disabled}
+                          @input=${(e) => { f.nome = e?.target?.value ?? ""; }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                `
+              : html`
+                  <div class="column is-12">
+                    <label class="label is-small">Codice</label>
+                    <div class="field has-addons mb-1">
+                      <div class="control">
+                        <input class="input is-small" type="text" readonly .value=${String(f?.codice ?? "")} />
+                      </div>
+                      ${!f?.codice
+                        ? html`
+                            <div class="control">
+                              <button
+                                type="button"
+                                class="button is-small ${state.step1.eventEdit.codeBusy ? "is-loading" : ""}"
+                                ?disabled=${disabled || state.step1.eventEdit.codeBusy}
+                                @click=${proposeEventCode}
+                              >
+                                Genera codice
+                              </button>
+                            </div>
+                          `
+                        : null}
+                    </div>
+                    ${f?.codice && !String(state.event?.codice ?? "").trim()
+                      ? html`<p class="help">Il codice si registra con <strong>Salva</strong>.</p>`
+                      : null}
+                  </div>
+                `}
+
             <div class="column is-4">
               <div class="field">
                 <label class="label is-small">Data inizio</label>
@@ -391,7 +529,7 @@ function renderEditEventModal() {
         <footer class="modal-card-foot" style="justify-content:flex-end;">
           <button class="button" ?disabled=${disabled} @click=${closeEditEventModal}>Annulla</button>
           <button class="button is-primary" ?disabled=${disabled} @click=${saveEventEditModal}>
-            ${disabled ? "Salvataggio..." : "Salva"}
+            ${disabled ? "Salvataggio..." : state.isNew ? "Crea evento" : "Salva"}
           </button>
         </footer>
       </div>
@@ -1654,7 +1792,29 @@ ${canModifyAccreditations()
   }
 
   // -------------------- VIEW --------------------
+  // Behind the "Nuovo evento" window there is nothing to list yet.
+  function viewNewEvent() {
+    const perms = state.step1.perms?.eventi;
+    return html`
+      <div class="container">
+        ${perms && !perms.create
+          ? html`
+              <article class="message is-warning">
+                <div class="message-body">
+                  Solo un amministratore può creare un evento.
+                  <a href="./?dashboard=home">Torna agli eventi</a>
+                </div>
+              </article>
+            `
+          : null}
+        ${renderEditEventModal()}
+      </div>
+    `;
+  }
+
   function view() {
+    if (state.isNew) return viewNewEvent();
+
     const missingId = !state.eventId;
     const tab = state.activeTab;
 
@@ -1734,6 +1894,10 @@ ${canModifyAccreditations()
 
 
   // -------------------- BOOT FETCH --------------------
+  if (state.isNew && !state.step1.newStarted) {
+    state.step1.newStarted = true;
+    openNewEventModal();
+  }
   if (state.eventId && !state.event && !loadingEvent) fetchEvent();
   if (state.eventId && !loadingTab) fetchTabData(state.activeTab);
 

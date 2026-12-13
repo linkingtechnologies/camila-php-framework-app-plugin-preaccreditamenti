@@ -21,6 +21,18 @@ $camilaUI->openBox();
 
 //$camilaUI->insertWarning('Lavori in corso per migliorare la sezione DB RISORSE. Contattare il referente segreteria CMP di zona per supporto sull\'utilizzo della nuova interfaccia.');
 
+// administrators only: the pre-accreditation page, opened to create an event
+if ((new CamilaAuth())->isAdmin()) {
+	$camilaUI->insertHtml('<div class="has-text-centered" style="margin-bottom: 1rem;">
+      <a href="?dashboard=pre-accreditations-manager&new=1" class="button is-primary is-small">
+        <span class="icon">
+          <i class="ri-add-line"></i>
+        </span>
+        <span>Nuovo evento</span>
+      </a>
+    </div>');
+}
+
 $today = date('Y-m-d');
 $query = 'SELECT Id, ${Eventi.Nome}, ${Eventi.Data Inizio}, ${Eventi.Data Fine}, ${Eventi.Descrizione}, ${Eventi.Stato Preaccreditamento} FROM ${Eventi} WHERE ${Eventi.Stato Preaccreditamento}=\'Aperto\' OR (${Eventi.Stato Preaccreditamento}=\'Chiuso\' AND ${Eventi.Data Fine} >= \'' . $today . '\') ORDER BY ${Eventi.Data Inizio} DESC';
 $result = $camilaWT->startExecuteQuery($query);
