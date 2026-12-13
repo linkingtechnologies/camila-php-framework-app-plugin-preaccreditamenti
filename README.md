@@ -15,10 +15,25 @@ tiene le anagrafiche permanenti. L'interfaccia è in italiano.
 3. [Primo accesso](#3-primo-accesso)
 4. [Installazione su un'applicazione Camila esistente](#4-installazione-su-unapplicazione-camila-esistente)
 
-I pacchetti dei punti 1 e 2 si generano con gli script di
-[peichp](https://github.com/linkingtechnologies/peichp), che scaricano PHP, il framework e il plugin. Su
-Windows vanno eseguiti in **WSL** (Windows Subsystem for Linux), con `git`, `wget`, `unzip`, `zip`, `tar`,
-`sed` e `jq` installati e la connessione a Internet.
+I pacchetti dei punti 1 e 2 si scaricano già pronti dalle
+[Release](https://github.com/linkingtechnologies/camila-php-framework-app-plugin-preaccreditamenti/releases),
+quando ce n'è una pubblicata, oppure si generano:
+
+| Pacchetto | Uso |
+|---|---|
+| `preaccreditamenti-win-local-nginx-AAAA-MM-GG.zip` | in locale su Windows, con PHP e nginx inclusi |
+| `preaccreditamenti-remote-AAAA-MM-GG.zip` | su un server con PHP 8.3 e MySQL |
+
+Scaricando dalle Release si passa direttamente a [1.2](#12-avviare) o a [2.2](#22-copiare-i-file). Gli altri file
+elencati in una Release, *Source code*, contengono solo i sorgenti del plugin.
+
+**Generarli con GitHub Actions.** Chi ha accesso in scrittura al repository avvia **Actions → build packages →
+Run workflow**: i pacchetti restano allegati all'esecuzione e, spuntando *release*, vengono pubblicati nelle
+Release. Il workflow è [.github/workflows/build.yml](.github/workflows/build.yml).
+
+**Generarli a mano.** Con gli script di [peichp](https://github.com/linkingtechnologies/peichp), che scaricano
+PHP, il framework e il plugin. Su Windows vanno eseguiti in **WSL** (Windows Subsystem for Linux), con `git`,
+`wget`, `unzip`, `zip`, `tar`, `sed` e `jq` installati e la connessione a Internet.
 
 ```sh
 git clone https://github.com/linkingtechnologies/peichp.git
@@ -30,7 +45,7 @@ chmod +x *.sh
 
 ## 1. Utilizzo in locale (Windows)
 
-Una volta generato il pacchetto, l'applicazione funziona senza connessione a Internet.
+Una volta ottenuto il pacchetto, l'applicazione funziona senza connessione a Internet.
 
 ### 1.1 Generare il pacchetto
 
@@ -99,6 +114,11 @@ La cartella `app/preaccreditamenti/var/`, con le sue sottocartelle, deve essere 
 e **non raggiungibile dal web**: contiene il database, i file caricati e i log.
 
 ### 2.3 Inizializzare
+
+Il pacchetto delle Release usa MySQL e al posto dei dati di accesso contiene un segnaposto. **Prima di tutto**
+vanno scritti i dati veri sul server, in `app/preaccreditamenti/var/1270014001.inc.php`: la stessa stringa
+`mysql://utente:password@host:porta/nome_database` in **tutte** le righe `CAMILA_DB_DSN` e `CAMILA_AUTH_DSN`
+(due per nome). Il database deve esistere già.
 
 1. Aprire una sola volta `https://www.example.com/app/preaccreditamenti/install.php`: crea le tabelle.
    **Eseguirlo di nuovo azzera i dati.**

@@ -1,15 +1,19 @@
-# Builds on Linux the Windows package that build-win-preaccreditamenti.sh of
-# https://github.com/linkingtechnologies/peichp builds in WSL. The scripts are used as they
-# are: PHP, nginx and the parameters come from them. Like in WSL, the package takes the
-# latest main of the framework, of the template and of the plugins (this one included),
-# whatever branch the workflow is run from.
-name: build package
+# Builds on Linux the two packages that the scripts of
+# https://github.com/linkingtechnologies/peichp build in WSL:
+#   local   build-win-preaccreditamenti.sh      Windows package with PHP and nginx
+#   remote  build-remote-preaccreditamenti.sh   files to copy on a PHP 8.3 server
+# The scripts are used as they are: PHP, nginx and the parameters come from them. Like in
+# WSL, a package takes the latest main of the framework, of the template and of the plugins
+# (this one included), whatever branch the workflow is run from.
+# The remote script holds a placeholder for the MySQL string: never put a real one in it,
+# the packages are public.
+name: build packages
 
 on:
   workflow_dispatch:
     inputs:
       release:
-        description: Attach the package to a GitHub release
+        description: Attach the packages to a GitHub release
         type: boolean
         default: false
 
@@ -18,6 +22,19 @@ permissions:
 
 jobs:
   build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: local
+            script: build-win-preaccreditamenti.sh
+            package: preaccreditamenti-win-local-nginx
+            html: nginx/html/
+          - target: remote
+            script: build-remote-preaccreditamenti.sh
+            package: preaccreditamenti-remote
+            html: ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -52,31 +69,62 @@ jobs:
           #!/bin/bash
           set -e
           "$(dirname "$0")/build-win-local-php-server.upstream.sh" "$@"
-          mkdir -p build/nginx/php/bin
-          printf '#!/bin/sh\nexec php "$@"\n' > build/nginx/php/bin/php
-          chmod +x build/nginx/php/bin/php
+          # with nginx (third argument) the PHP folder is inside it
+          if [ -n "$3" ]; then php_dir=build/nginx/php; else php_dir=build/php; fi
+          mkdir -p "$php_dir/bin"
+          printf '#!/bin/sh\nexec php "$@"\n' > "$php_dir/bin/php"
+          chmod +x "$php_dir/bin/php"
           EOF
           chmod +x ./*.sh
 
       - name: Build
-        run: ./build-win-preaccreditamenti.sh
+        run: ./${{ matrix.script }}
 
       - name: Remove the Linux PHP from the package
-        run: zip -q -d preaccreditamenti-win-local-nginx-*.zip 'nginx/php/bin/*'
+        if: matrix.target == 'local'
+        run: zip -q -d ${{ matrix.package }}-*.zip 'nginx/php/bin/*'
+
+      # outside WSL the script packs the remote build as tar.gz: make it the zip WSL gives
+      - name: Turn the archive into a zip
+        if: matrix.target == 'remote'
+        run: |
+          archive=$(ls ${{ matrix.package }}-*.tar.gz)
+          mkdir "$RUNNER_TEMP/remote"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/remote"
+          (cd "$RUNNER_TEMP/remote" && zip -rq "$GITHUB_WORKSPACE/${archive%.tar.gz}.zip" ./)
 
       # the scripts can go on after a failed step: look at what came out
-      - name: Check the package
+      - name: Unpack the package
+        run: unzip -q ${{ matrix.package }}-*.zip -d "$RUNNER_TEMP/check"
+
+      - name: Check the Windows package
+        if: matrix.target == 'local'
         run: |
-          unzip -q preaccreditamenti-win-local-nginx-*.zip -d "$RUNNER_TEMP/check"
           cd "$RUNNER_TEMP/check"
-          for f in avvia_server.bat ferma_server.bat nginx/nginx.exe nginx/php/php.exe \
-                   nginx/html/app/preaccreditamenti/var/db/camila.db; do
+          for f in avvia_server.bat ferma_server.bat nginx/nginx.exe nginx/php/php.exe; do
             test -e "$f" || { echo "missing: $f"; exit 1; }
           done
           test ! -e nginx/php/bin || { echo "the Linux PHP is still in the package"; exit 1; }
+
+      - name: Check the server package
+        if: matrix.target == 'remote'
+        run: |
+          cd "$RUNNER_TEMP/check"
+          app=app/preaccreditamenti
+          for f in cli.php index.php camila lib vendor $app/install.php $app/var/1270014001.inc.php \
+                   $app/plugins/preaccreditamenti/tables; do
+            test -e "$f" || { echo "missing: $f"; exit 1; }
+          done
+          test ! -e nginx && test ! -e php || { echo "Windows programs in the server package"; exit 1; }
+          ! grep -q "%%" $app/install.php || { echo "install.php was not filled in"; exit 1; }
+          grep -q "mysql://" $app/var/1270014001.inc.php || { echo "no MySQL string to edit"; exit 1; }
+
+      - name: Check the database
+        run: |
+          cd "$RUNNER_TEMP/check"
           python3 - <<'EOF'
           import sqlite3
-          db = sqlite3.connect('nginx/html/app/preaccreditamenti/var/db/camila.db')
+          db = sqlite3.connect('${{ matrix.html }}app/preaccreditamenti/var/db/camila.db')
           sheets = db.execute('select count(*) from preaccreditamenti_camila_worktables').fetchone()[0]
           users = db.execute('select count(*) from preaccreditamenti_camila_users').fetchone()[0]
           print('worktables:', sheets, '- users:', users)
@@ -84,8 +132,10 @@ jobs:
           assert users > 2, 'the organization accounts were not loaded'
           EOF
 
-      # served from a second copy: the checked one is not the package, so nothing is altered
+      # Served from the unpacked copy, so the package is not altered. Not for the server
+      # package: it points to the MySQL database of the server.
       - name: Open the login page
+        if: matrix.target == 'local'
         run: |
           php -S 127.0.0.1:8000 -t "$RUNNER_TEMP/check/nginx/html" > "$RUNNER_TEMP/server.log" 2>&1 &
           sleep 3
@@ -94,8 +144,8 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: preaccreditamenti-win
-          path: preaccreditamenti-win-local-nginx-*.zip
+          name: preaccreditamenti-${{ matrix.target }}
+          path: ${{ matrix.package }}-*.zip
           if-no-files-found: error
           compression-level: 0
 
@@ -108,14 +158,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: preaccreditamenti-win
+          pattern: preaccreditamenti-*
+          merge-multiple: true
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "preaccreditamenti-$(date +%Y-%m-%d)-$GITHUB_RUN_NUMBER" \
-            preaccreditamenti-win-local-nginx-*.zip \
+            preaccreditamenti-*.zip \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "ProtezioNET - Preaccreditamenti $(date +%Y-%m-%d)" \
-            --notes "Pacchetto per Windows. Estrarre e avviare avvia_server.bat. Cambiare le password iniziali prima di dare accesso."
+            --notes "win-local-nginx: per Windows, estrarre e avviare avvia_server.bat. remote: per un server con PHP 8.3 e MySQL; prima di aprire install.php scrivere i dati del database in tutte le righe CAMILA_DB_DSN e CAMILA_AUTH_DSN di app/preaccreditamenti/var/1270014001.inc.php, poi cancellare install.php. In entrambi i casi cambiare le password iniziali prima di dare accesso."
