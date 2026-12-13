@@ -1,26 +1,28 @@
 <?xml version='1.0' standalone='yes' ?>
 <reports>
 	<report>
+		<query>SELECT ${EVENTI.NOME} FROM ${EVENTI} WHERE Id = '${codice riga padre}'</query>
 		<graphs>
 			<graph>
 				<id>1</id>
 				<type>text</type>
 				<html><![CDATA[
-				<strong>ESERCITAZIONE DI PROTEZIONE CIVILE</strong><br/>
-				<strong>SEGRETERIA CMP</strong>
+				<strong>EVENTO DI PROTEZIONE CIVILE</strong><br/>
+				<strong>${0}</strong><br/>
+				<small>Segreteria CMP</small>
 				]]>
 				</html>
 			</graph>
 		</graphs>
 	</report>
-
 	<report>
 		<id>1</id>
-		<query>SELECT ${VOLONTARI EVENTO.CODICE FISCALE} AS 'BARCODE',${VOLONTARI EVENTO.CODICE FISCALE} AS 'CODICE FISCALE',${VOLONTARI EVENTO.ORGANIZZAZIONE} AS 'ORGANIZZAZIONE',${VOLONTARI EVENTO.COGNOME},${VOLONTARI EVENTO.NOME} FROM ${VOLONTARI EVENTO}</query>
+		<query>SELECT ${VOLONTARI EVENTO.CODICE FISCALE} AS 'BARCODE',${VOLONTARI EVENTO.TURNO} AS 'TURNO',${VOLONTARI EVENTO.ORGANIZZAZIONE} AS 'ORGANIZZAZIONE',${VOLONTARI EVENTO.COGNOME} AS 'COGNOME',${VOLONTARI EVENTO.NOME} AS 'NOME',${VOLONTARI EVENTO.SERVIZIO} AS 'SERVIZIO',${VOLONTARI EVENTO.PERNOTTAMENTO} AS 'PERN.',${VOLONTARI EVENTO.BENEFICI DI LEGGE} AS 'BEN.' FROM ${VOLONTARI EVENTO} WHERE ${VOLONTARI EVENTO.EVENTO} IN (SELECT ${EVENTI.NOME} FROM ${EVENTI} WHERE id = '${codice riga padre}') ${Filtro addizionale figli 1} ORDER BY ${VOLONTARI EVENTO.ORGANIZZAZIONE},${VOLONTARI EVENTO.TURNO},${VOLONTARI EVENTO.COGNOME},${VOLONTARI EVENTO.NOME}</query>
 		<graphs>
 			<graph>
 				<id>1</id>
 				<type>table</type>
+				<style>font-size: 8pt</style>
 				<barcodeColumn>0</barcodeColumn>
 				<barcodeType>C39</barcodeType>
 				<barcodeSize>.5</barcodeSize>
@@ -33,11 +35,16 @@
 	</report>
 	<report>
 		<id>2</id>
-		<query>SELECT ${MEZZI EVENTO.TARGA} AS 'TARGA', ${MEZZI EVENTO.ORGANIZZAZIONE} AS 'ORGANIZZAZIONE',${MEZZI EVENTO.TIPOLOGIA} AS 'TIPOLOGIA', ${MEZZI EVENTO.MARCA} AS 'MARCA', ${MEZZI EVENTO.MODELLO} AS 'MODELLO' FROM ${MEZZI EVENTO}</query>
+		<query>SELECT ${MEZZI EVENTO.TARGA} AS 'TARGA', ${MEZZI EVENTO.TURNO} AS 'TURNO',${MEZZI EVENTO.ORGANIZZAZIONE} AS 'ORGANIZZAZIONE',${MEZZI EVENTO.TIPOLOGIA} AS 'TIPOLOGIA', ${MEZZI EVENTO.MARCA} AS 'MARCA', ${MEZZI EVENTO.MODELLO} AS 'MODELLO' FROM ${MEZZI EVENTO} WHERE ${MEZZI EVENTO.EVENTO} IN (SELECT ${EVENTI.NOME} FROM ${EVENTI} WHERE id = ${codice riga padre}) ${Filtro addizionale figli 2} ORDER BY ${MEZZI EVENTO.TURNO},${MEZZI EVENTO.ORGANIZZAZIONE},${MEZZI EVENTO.TARGA}</query>
 		<graphs>
 			<graph>
 				<id>1</id>
 				<type>table</type>
+				<style>font-size: 8pt</style>
+				<barcodeColumn>0</barcodeColumn>
+				<barcodeType>C39</barcodeType>
+				<barcodeSize>.5</barcodeSize>
+				<barcodeHeight>2</barcodeHeight>
 				<title>Mezzi preaccreditati</title>
 				<columnWidths>100</columnWidths>
 				<sum>0</sum>
@@ -46,14 +53,46 @@
 	</report>
 	<report>
 		<id>3</id>
-		<query>SELECT ${MATERIALI EVENTO.ORGANIZZAZIONE} AS 'ORGANIZZAZIONE',${MATERIALI EVENTO.CATEGORIA} AS 'CATEGORIA',${MATERIALI EVENTO.TIPOLOGIA} AS 'TIPOLOGIA', ${MATERIALI EVENTO.MARCA} AS 'MARCA', ${MATERIALI EVENTO.MODELLO} AS 'MODELLO' FROM ${MATERIALI EVENTO}</query>
+		<query>SELECT ${MATERIALI EVENTO.TURNO} AS 'TURNO',${MATERIALI EVENTO.ORGANIZZAZIONE} AS 'ORGANIZZAZIONE',${MATERIALI EVENTO.CATEGORIA} AS 'CATEGORIA',${MATERIALI EVENTO.TIPOLOGIA} AS 'TIPOLOGIA', ${MATERIALI EVENTO.MARCA} AS 'MARCA', ${MATERIALI EVENTO.MODELLO} AS 'MODELLO' FROM ${MATERIALI EVENTO} WHERE ${MATERIALI EVENTO.EVENTO} IN (SELECT ${EVENTI.NOME} FROM ${EVENTI} WHERE id = ${codice riga padre}) ${Filtro addizionale figli 3} ORDER BY ${MATERIALI EVENTO.TURNO},${MATERIALI EVENTO.ORGANIZZAZIONE},${MATERIALI EVENTO.MARCA},${MATERIALI EVENTO.MODELLO}</query>
 		<graphs>
 			<graph>
 				<id>1</id>
 				<type>table</type>
+				<style>font-size: 8pt</style>
 				<title>Materiali preaccreditati</title>
 				<columnWidths>100</columnWidths>
 				<sum>0</sum>
+			</graph>
+		</graphs>
+	</report>
+	<report>
+		<pageBreakBefore>true</pageBreakBefore>
+		<id>4</id>
+		<query>
+SELECT DISTINCT
+    ${VOLONTARI EVENTO.ORGANIZZAZIONE} AS 'Organizzazione',
+    (
+        LENGTH(UPPER(TRIM(COALESCE(${VOLONTARI EVENTO.ORGANIZZAZIONE}, '')))) * 7919
+      + INSTR(' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-&amp;/', SUBSTR(UPPER(TRIM(COALESCE(${VOLONTARI EVENTO.ORGANIZZAZIONE}, ''))), 1, 1))  * 101
+      + INSTR(' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-&amp;/', SUBSTR(UPPER(TRIM(COALESCE(${VOLONTARI EVENTO.ORGANIZZAZIONE}, ''))), 3, 1))  * 211
+      + INSTR(' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-&amp;/', SUBSTR(UPPER(TRIM(COALESCE(${VOLONTARI EVENTO.ORGANIZZAZIONE}, ''))), 6, 1))  * 307
+      + INSTR(' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-&amp;/', SUBSTR(UPPER(TRIM(COALESCE(${VOLONTARI EVENTO.ORGANIZZAZIONE}, ''))), 10, 1)) * 401
+      + INSTR(' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-&amp;/', SUBSTR(UPPER(TRIM(COALESCE(${VOLONTARI EVENTO.ORGANIZZAZIONE}, ''))), 15, 1)) * 503
+      + INSTR(' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-&amp;/', SUBSTR(UPPER(TRIM(COALESCE(${VOLONTARI EVENTO.ORGANIZZAZIONE}, ''))), LENGTH(UPPER(TRIM(COALESCE(${VOLONTARI EVENTO.ORGANIZZAZIONE}, '')))), 1)) * 601
+      + 888
+    ) % 2147483629 AS 'Codice totem'
+FROM ${VOLONTARI EVENTO}
+WHERE ${VOLONTARI EVENTO.EVENTO} IN (SELECT ${EVENTI.NOME} FROM ${EVENTI} WHERE id = '${codice riga padre}') ${Filtro addizionale figli 1}
+		</query>
+		<graphs>
+			<graph>
+				<id>1</id>
+				<type>table</type>
+				<title>Codici Totem</title>
+				<qrcodeColumn>1</qrcodeColumn>
+				<qrcodeSize>80</qrcodeSize>
+				<qrcodeLevel>M</qrcodeLevel>
+				<qrcodePadding>8</qrcodePadding>
 			</graph>
 		</graphs>
 	</report>

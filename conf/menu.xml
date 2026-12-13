@@ -4,12 +4,12 @@
   <id>home</id>
   <title>PREACCREDITAMENTI</title>
   <url>?dashboard=home</url>
-  <pages>event</pages>
+  <pages>event,pre-accreditations-manager,pre-accreditations-summary,pre-accreditations-documents,event-by-service,event-by-overnight-stay,expired-events</pages>
  </tab>
  <tab>
-  <id>help</id>
-  <title>AIUTO</title>
-  <url>?dashboard=help</url>
-  <pages>import-wizard</pages>
+  <id>resource-manager</id>
+  <title>DATABASE RISORSE</title>
+  <url>?dashboard=resource-manager</url>
+  <pages></pages>
  </tab>
 </menu>
