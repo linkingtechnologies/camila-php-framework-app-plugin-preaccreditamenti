@@ -50,7 +50,7 @@ These files are the same as in
 
 * `app-boot.js`, `no-pull-refresh.js`, `app.css`, `guide-links.js`
 * `views/shared/*`
-* `app-resource-manager.js`, `views/resource-manager/*`
+* `app-resource-manager.js`, `views/resource-manager/*`, except its user guide (`guide.it.md`)
 
 Changes are made there and copied here; after changing one side, compare the two. `guide.php` and
 `docs/check-guides.php` differ slightly. For the behavior of this code (shared modules, session errors, data
