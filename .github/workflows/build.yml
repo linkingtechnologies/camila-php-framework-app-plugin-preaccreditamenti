@@ -1,0 +1,121 @@
+# Builds on Linux the Windows package that build-win-preaccreditamenti.sh of
+# https://github.com/linkingtechnologies/peichp builds in WSL. The scripts are used as they
+# are: PHP, nginx and the parameters come from them. Like in WSL, the package takes the
+# latest main of the framework, of the template and of the plugins (this one included),
+# whatever branch the workflow is run from.
+name: build package
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Attach the package to a GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # the build scripts; they download this plugin themselves
+      - uses: actions/checkout@v4
+        with:
+          repository: linkingtechnologies/peichp
+
+      - name: Read the PHP series from the build script
+        id: versions
+        run: |
+          series=$(sed -nE 's/^PHP_VERSION="([0-9]+\.[0-9]+).*/\1/p' build-worktable-app.sh)
+          test -n "$series" || { echo "PHP_VERSION not found"; exit 1; }
+          echo "php=$series" >> "$GITHUB_OUTPUT"
+
+      # only used to initialize the database: the package ships the Windows PHP
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ steps.versions.outputs.php }}
+          extensions: curl, exif, fileinfo, gd, mbstring, mysqli, openssl, pdo_mysql, pdo_sqlite, sqlite3, xsl, zip
+          ini-values: date.timezone=Europe/London
+          coverage: none
+
+      # In WSL (/proc/version says "microsoft") the init scripts run php.exe; elsewhere
+      # they look for php/bin/php inside the build. Put one there without editing any
+      # script: wrap the script that creates the build folder.
+      - name: Let the scripts use the Linux PHP
+        run: |
+          if grep -qi microsoft /proc/version; then echo "unexpected WSL kernel"; exit 1; fi
+          mv build-win-local-php-server.sh build-win-local-php-server.upstream.sh
+          cat > build-win-local-php-server.sh <<'EOF'
+          #!/bin/bash
+          set -e
+          "$(dirname "$0")/build-win-local-php-server.upstream.sh" "$@"
+          mkdir -p build/nginx/php/bin
+          printf '#!/bin/sh\nexec php "$@"\n' > build/nginx/php/bin/php
+          chmod +x build/nginx/php/bin/php
+          EOF
+          chmod +x ./*.sh
+
+      - name: Build
+        run: ./build-win-preaccreditamenti.sh
+
+      - name: Remove the Linux PHP from the package
+        run: zip -q -d preaccreditamenti-win-local-nginx-*.zip 'nginx/php/bin/*'
+
+      # the scripts can go on after a failed step: look at what came out
+      - name: Check the package
+        run: |
+          unzip -q preaccreditamenti-win-local-nginx-*.zip -d "$RUNNER_TEMP/check"
+          cd "$RUNNER_TEMP/check"
+          for f in avvia_server.bat ferma_server.bat nginx/nginx.exe nginx/php/php.exe \
+                   nginx/html/app/preaccreditamenti/var/db/camila.db; do
+            test -e "$f" || { echo "missing: $f"; exit 1; }
+          done
+          test ! -e nginx/php/bin || { echo "the Linux PHP is still in the package"; exit 1; }
+          python3 - <<'EOF'
+          import sqlite3
+          db = sqlite3.connect('nginx/html/app/preaccreditamenti/var/db/camila.db')
+          sheets = db.execute('select count(*) from preaccreditamenti_camila_worktables').fetchone()[0]
+          users = db.execute('select count(*) from preaccreditamenti_camila_users').fetchone()[0]
+          print('worktables:', sheets, '- users:', users)
+          assert sheets >= 9, 'the preaccreditamenti sheets were not created'
+          assert users > 2, 'the organization accounts were not loaded'
+          EOF
+
+      # served from a second copy: the checked one is not the package, so nothing is altered
+      - name: Open the login page
+        run: |
+          php -S 127.0.0.1:8000 -t "$RUNNER_TEMP/check/nginx/html" > "$RUNNER_TEMP/server.log" 2>&1 &
+          sleep 3
+          page=$(curl -sfL http://127.0.0.1:8000/app/preaccreditamenti/) || { cat "$RUNNER_TEMP/server.log"; exit 1; }
+          grep -q "Nome utente" <<< "$page" || { echo "no login page"; cat "$RUNNER_TEMP/server.log"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preaccreditamenti-win
+          path: preaccreditamenti-win-local-nginx-*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+  release:
+    needs: build
+    if: inputs.release
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: preaccreditamenti-win
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "preaccreditamenti-$(date +%Y-%m-%d)-$GITHUB_RUN_NUMBER" \
+            preaccreditamenti-win-local-nginx-*.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "ProtezioNET - Preaccreditamenti $(date +%Y-%m-%d)" \
+            --notes "Pacchetto per Windows. Estrarre e avviare avvia_server.bat. Cambiare le password iniziali prima di dare accesso."
