@@ -41,16 +41,17 @@ PHP, il framework e il plugin. Su Windows vanno eseguiti in **WSL** (Windows Sub
 
 ```sh
 git clone https://github.com/linkingtechnologies/peichp.git
+git clone https://github.com/linkingtechnologies/camila-php-framework-app-plugin-preaccreditamenti.git
 cd peichp/
 chmod +x *.sh
 ```
 
+I parametri dell'applicazione sono nel file [`.peichp/app.env`](.peichp/app.env) di questo repository.
+
 #### Pacchetto per l'uso in locale
 
 ```sh
-./build-worktable-app.sh win-local-nginx preaccreditamenti it \
-  "ProtezioNET - Preaccreditamenti" "Preaccreditamenti" "ProtezioNET" \
-  "worktable,preaccreditamenti"
+./build-app.sh ../camila-php-framework-app-plugin-preaccreditamenti/.peichp/app.env win-local-nginx
 ```
 
 Si ottiene il file `preaccreditamenti-win-local-nginx-AAAA-MM-GG.zip`.
@@ -60,18 +61,17 @@ Si ottiene il file `preaccreditamenti-win-local-nginx-AAAA-MM-GG.zip`.
 Con **SQLite**:
 
 ```sh
-./build-worktable-app.sh remote preaccreditamenti it \
-  "ProtezioNET - Preaccreditamenti" "Preaccreditamenti" "ProtezioNET" \
-  "worktable,preaccreditamenti"
+DB_ENGINE=sqlite ./build-app.sh ../camila-php-framework-app-plugin-preaccreditamenti/.peichp/app.env remote
 ```
 
-Con **MySQL** si aggiunge in fondo la stringa di connessione al database del server:
+Con **MySQL** si passa la stringa di connessione al database del server:
 
 ```sh
-./build-worktable-app.sh remote preaccreditamenti it \
-  "ProtezioNET - Preaccreditamenti" "Preaccreditamenti" "ProtezioNET" \
-  "worktable,preaccreditamenti" "mysql://utente:password@host:porta/nome_database"
+DB_DSN="mysql://utente:password@host:porta/nome_database" \
+  ./build-app.sh ../camila-php-framework-app-plugin-preaccreditamenti/.peichp/app.env remote
 ```
+
+Senza `DB_DSN` né `DB_ENGINE`, il pacchetto contiene una stringa MySQL di esempio, da completare sul server.
 
 In questo caso il pacchetto contiene la password del database: non va condiviso né pubblicato.
 

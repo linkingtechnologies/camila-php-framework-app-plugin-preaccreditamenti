@@ -1,12 +1,13 @@
-# Builds on Linux the two packages that the scripts of
-# https://github.com/linkingtechnologies/peichp build in WSL:
-#   local   build-win-preaccreditamenti.sh      Windows package with PHP and nginx
-#   remote  build-remote-preaccreditamenti.sh   files to copy on a PHP 8.3 server
-# The scripts are used as they are: PHP, nginx and the parameters come from them. Like in
-# WSL, a package takes the latest main of the framework, of peichp and of the plugins
-# (this one included), whatever branch the workflow is run from.
-# The remote script holds a placeholder for the MySQL string: never put a real one in it,
-# the packages are public.
+# Builds on Linux the two packages that https://github.com/linkingtechnologies/peichp
+# builds in WSL: its build-app.sh reads the parameters from .peichp/app.env, and PHP and
+# nginx versions come from its build scripts.
+#   local   win-local-nginx  Windows package with PHP and nginx
+#   remote  remote           files to copy on a PHP 8.3 server
+# A package takes the latest main of the framework, of peichp and of the plugins (this one
+# included), whatever branch the workflow is run from; only the profile and this file come
+# from that branch.
+# The profile holds a placeholder for the MySQL string: never put a real one in it, the
+# packages are public.
 name: build packages
 
 on:
@@ -28,11 +29,11 @@ jobs:
       matrix:
         include:
           - target: local
-            script: build-win-preaccreditamenti.sh
+            type: win-local-nginx
             package: preaccreditamenti-win-local-nginx
             html: nginx/html/
           - target: remote
-            script: build-remote-preaccreditamenti.sh
+            type: remote
             package: preaccreditamenti-remote
             html: ''
     runs-on: ubuntu-24.04
@@ -42,6 +43,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: linkingtechnologies/peichp
+
+      # what to build: the profile of this plugin, from the branch that runs the workflow
+      - uses: actions/checkout@v7
+        with:
+          path: plugin
+          sparse-checkout: .peichp
 
       - name: Read the PHP series from the build script
         id: versions
@@ -82,7 +89,7 @@ jobs:
         # shared with other users, can be over the limit
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: ./${{ matrix.script }}
+        run: ./build-app.sh plugin/.peichp/app.env ${{ matrix.type }}
 
       - name: Remove the Linux PHP from the package
         if: matrix.target == 'local'
