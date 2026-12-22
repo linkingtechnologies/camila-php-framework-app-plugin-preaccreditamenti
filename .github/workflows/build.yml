@@ -3,7 +3,7 @@
 #   local   build-win-preaccreditamenti.sh      Windows package with PHP and nginx
 #   remote  build-remote-preaccreditamenti.sh   files to copy on a PHP 8.3 server
 # The scripts are used as they are: PHP, nginx and the parameters come from them. Like in
-# WSL, a package takes the latest main of the framework, of the template and of the plugins
+# WSL, a package takes the latest main of the framework, of peichp and of the plugins
 # (this one included), whatever branch the workflow is run from.
 # The remote script holds a placeholder for the MySQL string: never put a real one in it,
 # the packages are public.
@@ -78,6 +78,10 @@ jobs:
           chmod +x ./*.sh
 
       - name: Build
+        # the framework asks GitHub about each plugin: without a token the runner's address,
+        # shared with other users, can be over the limit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: ./${{ matrix.script }}
 
       - name: Remove the Linux PHP from the package
