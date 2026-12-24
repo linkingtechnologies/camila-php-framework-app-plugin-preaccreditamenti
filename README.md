@@ -17,6 +17,7 @@ tiene le anagrafiche permanenti. L'interfaccia è in italiano.
 2. [Utilizzo in locale (Windows)](#2-utilizzo-in-locale-windows)
 3. [Installazione su server remoto](#3-installazione-su-server-remoto)
 4. [Primo accesso](#4-primo-accesso)
+5. [Codici QR delle organizzazioni](#5-codici-qr-delle-organizzazioni)
 
 ---
 
@@ -147,8 +148,25 @@ esempio**.
 
 ---
 
+## 5. Codici QR delle organizzazioni
+
+Il modulo di accreditamento di un evento stampa, per ogni organizzazione, un codice e il suo QR. Al campo li
+legge la [segreteria campo](https://github.com/linkingtechnologies/camila-php-framework-app-plugin-segreteria-campo),
+che di solito è un'installazione diversa.
+
+Il codice si ricava dal nome dell'organizzazione ed è uguale in tutte le installazioni: **non c'è niente da
+copiare o configurare**. La chiave usata è pubblica, quindi chi conosce il nome di un'organizzazione può
+calcolarne il codice.
+
+Se servono codici che non si possano calcolare, scrivi un segreto di tua scelta (una riga, lunga e casuale)
+nel file `var/code.key` e copia lo stesso file nell'installazione della segreteria campo, prima di stampare
+i moduli. Il file non viene mai creato da solo. Conservalo insieme al database: se si perde, i codici
+cambiano e i moduli vanno ristampati. Non pubblicarlo.
+
+---
+
 ## Documentazione
 
-* Sviluppatori: [AGENTS.md](AGENTS.md) (in inglese) e `specs/`.
+* Sviluppatori: [AGENTS.md](AGENTS.md), [test](tests/README.md) (in inglese) e `specs/`.
 * Regole comuni a tutti i plugin:
   [linee guida SPA](https://github.com/linkingtechnologies/camila-php-framework/blob/master/camila/specs/framework/plugin-spa-guidelines.md).

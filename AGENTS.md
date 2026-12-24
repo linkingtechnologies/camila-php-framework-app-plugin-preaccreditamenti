@@ -11,6 +11,8 @@ What one must know to change this plugin. What it is: [README.md](README.md).
 
 Below is only what is specific to this plugin.
 
+Tests: [tests/README.md](tests/README.md).
+
 ## Pages
 
 | Dashboard | Kind | What | Spec |

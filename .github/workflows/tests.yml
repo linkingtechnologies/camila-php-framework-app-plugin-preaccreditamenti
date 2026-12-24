@@ -1,0 +1,42 @@
+# The plugin's tests (tests/README.md), run by the framework's runner.
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  # every night too: the framework changes on its own
+  schedule:
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: linkingtechnologies/camila-php-framework
+          path: framework
+
+      - uses: actions/checkout@v7
+        with:
+          path: preaccreditamenti
+
+      # the framework's vendor/ is committed: nothing to install
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, exif, fileinfo, gd, mbstring, mysqli, openssl, pdo_mysql, pdo_sqlite, sqlite3, xsl, zip
+          ini-values: date.timezone=Europe/London, display_errors=On
+          coverage: none
+
+      # for the browser tests; Node and Chrome are already on the runner
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: preaccreditamenti/tests/browser
+
+      - run: php tests/run.php --plugin=../preaccreditamenti
+        working-directory: framework
