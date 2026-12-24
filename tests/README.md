@@ -9,7 +9,7 @@ php tests/run.php --plugin=../camila-php-framework-app-plugin-preaccreditamenti
 ```
 
 It creates a throw-away application with this plugin installed and its sheets: installations and their
-data are never touched. It needs PHP 8.3 with curl, sqlite3, pdo_sqlite, gd and zip.
+data are never touched. It needs PHP 8.3 or 8.4 with curl, sqlite3, pdo_sqlite, gd and zip.
 
 ## Browser tests
 
