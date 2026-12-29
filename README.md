@@ -14,7 +14,7 @@ tiene le anagrafiche permanenti. L'interfaccia è in italiano.
 ## Indice
 
 1. [Ottenere il pacchetto](#1-ottenere-il-pacchetto)
-2. [Utilizzo in locale (Windows)](#2-utilizzo-in-locale-windows)
+2. [Utilizzo in locale](#2-utilizzo-in-locale)
 3. [Installazione su server remoto](#3-installazione-su-server-remoto)
 4. [Primo accesso](#4-primo-accesso)
 5. [Codici QR delle organizzazioni](#5-codici-qr-delle-organizzazioni)
@@ -27,6 +27,9 @@ tiene le anagrafiche permanenti. L'interfaccia è in italiano.
 |---|---|
 | `preaccreditamenti-win-local-nginx-AAAA-MM-GG.zip` | in locale su Windows, con PHP e nginx inclusi |
 | `preaccreditamenti-remote-AAAA-MM-GG.zip` | su un server con PHP 8.3 e MySQL o SQLite |
+| `preaccreditamenti-linux-local-nginx-AAAA-MM-GG.tar.gz` | in locale su Linux (x86-64), con PHP e nginx inclusi |
+
+Con ogni Release c'è anche un'[immagine Docker](#docker).
 
 ### 1.1 Scaricarlo
 
@@ -57,6 +60,16 @@ I parametri dell'applicazione sono nel file [`.peichp/app.env`](.peichp/app.env)
 
 Si ottiene il file `preaccreditamenti-win-local-nginx-AAAA-MM-GG.zip`.
 
+#### Pacchetto per Linux
+
+```sh
+./build-app.sh ../camila-php-framework-app-plugin-preaccreditamenti/.peichp/app.env linux-local-nginx
+```
+
+PHP e nginx vengono compilati, quindi serve più tempo e lo script installa compilatori e librerie. Si ottiene
+il file `preaccreditamenti-linux-local-nginx-AAAA-MM-GG.tar.gz`, che gira su sistemi con librerie uguali o più
+recenti di quelle della macchina che lo ha costruito (le Release sono costruite su Debian 12).
+
 #### Pacchetto per il server
 
 Con **SQLite**:
@@ -80,9 +93,11 @@ Si ottiene il file `preaccreditamenti-remote-AAAA-MM-GG.zip`.
 
 ---
 
-## 2. Utilizzo in locale (Windows)
+## 2. Utilizzo in locale
 
 Una volta ottenuto il pacchetto, l'applicazione funziona senza connessione a Internet.
+
+### Windows
 
 1. Estrarre lo ZIP in una cartella in cui si possa scrivere.
 2. Eseguire `avvia_server.bat` (`avvia_server_8080.bat` se la porta 80 è occupata).
@@ -91,6 +106,28 @@ Una volta ottenuto il pacchetto, l'applicazione funziona senza connessione a Int
 
 Per collegarsi da altri computer della stessa rete, `mostra_indirizzi_IP.bat` elenca gli indirizzi da usare.
 `ferma_server.bat` arresta il server.
+
+### Linux
+
+Per PC x86-64 con Debian 12, Ubuntu 24.04 o successivi. Da terminale, come utente normale (senza `sudo`):
+
+```sh
+mkdir preaccreditamenti
+tar -xzf preaccreditamenti-linux-local-nginx-*.tar.gz -C preaccreditamenti
+cd preaccreditamenti
+./avvia_server_8080.sh
+```
+
+Aprire `http://localhost:8080/app/preaccreditamenti/`. Per fermare: `./ferma_server.sh`.
+
+### Docker
+
+```sh
+docker run -p 8080:8080 -v preaccreditamenti-dati:/opt/app/nginx/html/app/preaccreditamenti/var ghcr.io/linkingtechnologies/preaccreditamenti:latest
+```
+
+Aprire `http://localhost:8080/app/preaccreditamenti/`. I dati restano nel volume `preaccreditamenti-dati`.
+**Cambiare le password iniziali** ([Primo accesso](#4-primo-accesso)) prima di dare accesso.
 
 ---
 

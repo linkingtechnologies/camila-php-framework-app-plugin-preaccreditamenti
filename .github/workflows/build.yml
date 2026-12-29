@@ -1,8 +1,10 @@
-# Builds on Linux the two packages that https://github.com/linkingtechnologies/peichp
-# builds in WSL: its build-app.sh reads the parameters from .peichp/app.env, and PHP and
-# nginx versions come from its build scripts.
-#   local   win-local-nginx  Windows package with PHP and nginx
-#   remote  remote           files to copy on a PHP 8.3 server
+# Builds the packages of this plugin with https://github.com/linkingtechnologies/peichp:
+# its build-app.sh reads the parameters from .peichp/app.env, and PHP and nginx versions
+# come from its build scripts.
+#   local   win-local-nginx    Windows package with PHP and nginx
+#   remote  remote             files to copy on a PHP 8.3 server
+#   linux   linux-local-nginx  Linux package, compiled and tested in separate jobs
+#   image                      Docker image of the Linux package, on ghcr.io with a release
 # A package takes the latest main of the framework, of peichp and of the plugins (this one
 # included), whatever branch the workflow is run from; only the profile and this file come
 # from that branch.
@@ -160,9 +162,169 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  linux:
+    runs-on: ubuntu-24.04
+    # the oldest supported system: the package needs a glibc at least this recent
+    container: debian:12
+    timeout-minutes: 60
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      # the build scripts install the compilers and libraries themselves
+      - name: Install the tools used by the build scripts
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates wget unzip jq git zip python3
+
+      - uses: actions/checkout@v7
+        with:
+          repository: linkingtechnologies/peichp
+
+      # what to build: the profile of this plugin, from the branch that runs the workflow
+      - uses: actions/checkout@v7
+        with:
+          path: plugin
+          sparse-checkout: .peichp
+
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          chmod +x ./*.sh
+          ./build-app.sh plugin/.peichp/app.env linux-local-nginx
+
+      # the scripts can go on after a failed step: look at what came out
+      - name: Unpack the package
+        run: |
+          mkdir /tmp/check
+          tar -xzf preaccreditamenti-linux-local-nginx-2*.tar.gz -C /tmp/check
+
+      - name: Check the database
+        run: |
+          cd /tmp/check
+          python3 - <<'EOF'
+          import sqlite3
+          db = sqlite3.connect('nginx/html/app/preaccreditamenti/var/db/camila.db')
+          sheets = db.execute('select count(*) from preaccreditamenti_camila_worktables').fetchone()[0]
+          users = db.execute('select count(*) from preaccreditamenti_camila_users').fetchone()[0]
+          print('worktables:', sheets, '- users:', users)
+          assert sheets >= 9, 'the preaccreditamenti sheets were not created'
+          assert users > 2, 'the organization accounts were not loaded'
+          EOF
+
+      # the name must not match the pattern of the release download: not tested yet
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-package
+          path: preaccreditamenti-linux-local-nginx-2*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+
+  linux-test:
+    name: linux-test (${{ matrix.image }})
+    needs: linux
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'debian:13', 'ubuntu:24.04']
+    # a clean system, without compilers or development packages
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    steps:
+      - name: Install the test tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl procps
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-package
+
+      # as on a real PC: a normal user, in a folder other than the build one
+      - name: Start the package and open the login page
+        run: |
+          useradd -m tester
+          mkdir /home/tester/app
+          tar -xzf preaccreditamenti-linux-local-nginx-*.tar.gz -C /home/tester/app
+          chown -R tester: /home/tester/app
+          cat > /home/tester/test.sh <<'EOF'
+          set -eu
+          cd /home/tester/app
+          trap 'tail -n 50 nginx/logs/*.log; ./ferma_server.sh' EXIT
+          ./avvia_server_8080.sh
+          url=http://127.0.0.1:8080/app/preaccreditamenti
+          page=$(curl -sSfL "$url/")
+          grep -q "Nome utente" <<< "$page" || { echo "no login page"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url/var/config.php")
+          test "$code" = 403 || { echo "var/ is not protected: $code"; exit 1; }
+          EOF
+          su tester -c 'bash /home/tester/test.sh'
+
+  # built from the tested Linux package; pushed only with the release option
+  image:
+    needs: [linux, linux-test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/preaccreditamenti
+    steps:
+      # the Dockerfile
+      - uses: actions/checkout@v7
+        with:
+          repository: linkingtechnologies/peichp
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-package
+
+      - name: Build the image
+        run: |
+          mkdir "$RUNNER_TEMP/context"
+          tar -xzf preaccreditamenti-linux-local-nginx-2*.tar.gz -C "$RUNNER_TEMP/context"
+          docker build -t "$IMAGE:latest" --build-arg APP_ID=preaccreditamenti \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -f templates/docker/Dockerfile "$RUNNER_TEMP/context"
+
+      - name: Start the image and open the login page
+        run: |
+          docker run -d --name app -p 8080:8080 \
+            -v data:/opt/app/nginx/html/app/preaccreditamenti/var "$IMAGE:latest"
+          trap 'docker logs app' EXIT
+          url=http://127.0.0.1:8080/app/preaccreditamenti
+          page=$(curl -sSfL --retry 10 --retry-delay 2 --retry-all-errors "$url/")
+          grep -q "Nome utente" <<< "$page" || { echo "no login page"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$url/var/config.php")
+          test "$code" = 403 || { echo "var/ is not protected: $code"; exit 1; }
+
+      - name: Publish the image
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          tag="$IMAGE:$(date +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          docker tag "$IMAGE:latest" "$tag"
+          # ghcr.io sometimes rejects a push ("unknown blob") that works when repeated
+          push() {
+            for attempt in 1 2 3; do
+              docker push "$1" && return 0
+              echo "push failed (attempt $attempt of 3)"
+              sleep 20
+            done
+            return 1
+          }
+          push "$tag"
+          push "$IMAGE:latest"
+
   release:
-    needs: build
-    if: inputs.release
+    needs: [build, linux-test, image]
+    # Linux is new: a failure there does not hold back the release of the others
+    if: ${{ !cancelled() && inputs.release && needs.build.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -172,9 +334,17 @@ jobs:
           pattern: preaccreditamenti-*
           merge-multiple: true
 
+      - uses: actions/download-artifact@v8
+        if: needs.linux-test.result == 'success'
+        with:
+          pattern: linux-package*
+          merge-multiple: true
+
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          IMAGE_RESULT: ${{ needs.image.result }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/preaccreditamenti
         run: |
           cat > notes.md <<'EOF'
           ### Windows, in locale (`win-local-nginx`)
@@ -189,10 +359,35 @@ jobs:
 
           **Cambiare le password iniziali prima di dare accesso.**
           EOF
+          if ls preaccreditamenti-linux-*.tar.gz >/dev/null 2>&1; then
+          cat >> notes.md <<'EOF'
+
+          ### Linux, in locale (`linux-local-nginx`)
+
+          Per PC x86-64 con Debian 12, Ubuntu 24.04 o successivi. Da terminale, come utente normale (senza `sudo`):
+
+          ```
+          mkdir preaccreditamenti
+          tar -xzf preaccreditamenti-linux-local-nginx-*.tar.gz -C preaccreditamenti
+          cd preaccreditamenti
+          ./avvia_server_8080.sh
+          ```
+
+          Aprire `http://localhost:8080/app/preaccreditamenti/`. Per fermare: `./ferma_server.sh`.
+          EOF
+          fi
+          if [ "$IMAGE_RESULT" = success ]; then
+          {
+            printf '\n### Docker\n\n```\n'
+            printf 'docker run -p 8080:8080 -v preaccreditamenti-dati:/opt/app/nginx/html/app/preaccreditamenti/var %s:latest\n' "$IMAGE"
+            printf '```\n\nAprire `http://localhost:8080/app/preaccreditamenti/`. I dati restano nel volume `preaccreditamenti-dati`. **Cambiare subito le password iniziali.**\n'
+          } >> notes.md
+          fi
           printf '\n[Istruzioni complete](https://github.com/%s/blob/%s/README.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> notes.md
 
+          shopt -s nullglob
           gh release create "preaccreditamenti-$(date +%Y-%m-%d)-$GITHUB_RUN_NUMBER" \
-            preaccreditamenti-*.zip \
+            preaccreditamenti-*.zip preaccreditamenti-*.tar.gz \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "ProtezioNET - Preaccreditamenti $(date +%Y-%m-%d)" \
             --notes-file notes.md
