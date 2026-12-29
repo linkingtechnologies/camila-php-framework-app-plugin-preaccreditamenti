@@ -2,10 +2,11 @@
 
 The tests of this plugin. The runner is the framework's
 ([tests of the framework](https://github.com/linkingtechnologies/camila-php-framework/blob/master/tests/README.md)):
-from the framework folder, with the plugin next to it,
+from the framework folder, with the plugin and `worktable` (whose pages the configuration one leads
+to) next to it,
 
 ```
-php tests/run.php --plugin=../camila-php-framework-app-plugin-preaccreditamenti
+php tests/run.php --plugin=../camila-php-framework-app-plugin-preaccreditamenti --with=../camila-php-framework-app-plugin-worktable
 ```
 
 It creates a throw-away application with this plugin installed and its sheets: installations and their

@@ -59,6 +59,8 @@ test('pages: the home offers the open events, the archive keeps the past ones', 
 });
 
 test('pages: the configuration page leads to the pages of the worktable sections', function (TestApp $app) {
+    check(is_file("{$app->dir}/plugins/worktable/nav.inc.php"),
+        'the worktable plugin is not installed: run the tests with --with=<its folder>');
     $admin = $app->login('admin1');
     $body = $admin->get('index.php?dashboard=config')->body;
     $pages = array('worktable-explorer', 'import-wizard', 'backup', 'endpoints', 'mcp-checker', 'tools',

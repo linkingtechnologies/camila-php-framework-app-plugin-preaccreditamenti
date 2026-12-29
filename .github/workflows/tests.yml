@@ -5,7 +5,7 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-  # every night too: the framework changes on its own
+  # every night too: the framework and the worktable plugin change on their own
   schedule:
     - cron: '0 3 * * *'
 
@@ -32,6 +32,11 @@ jobs:
         with:
           path: preaccreditamenti
 
+      - uses: actions/checkout@v7
+        with:
+          repository: linkingtechnologies/camila-php-framework-app-plugin-worktable
+          path: worktable
+
       # the framework's vendor/ is committed: nothing to install
       - uses: shivammathur/setup-php@v2
         with:
@@ -50,7 +55,7 @@ jobs:
           sudo systemctl start mysql
           mysql -uroot -proot -e "CREATE DATABASE camila_test CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci"
 
-      - run: php tests/run.php --plugin=../preaccreditamenti --db=${{ matrix.database }}
+      - run: php tests/run.php --plugin=../preaccreditamenti --with=../worktable --db=${{ matrix.database }}
         working-directory: framework
         env:
           CAMILA_TEST_DB_DSN: mysqli://root:root@127.0.0.1/camila_test
