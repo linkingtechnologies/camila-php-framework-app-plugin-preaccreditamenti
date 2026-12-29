@@ -15,8 +15,12 @@ In cima alla pagina ci sono i tab. Il lavoro si fa in due:
 
 Il manuale si apre dal **?** di una pagina, con **Manuale completo**.
 
-Gli amministratori hanno anche il tab *CONFIGURAZIONE*: con *Importa dati esempio* si caricano
-dati finti di prova (anagrafiche ed eventi). La pagina ha il suo "?" con le istruzioni.
+Gli amministratori hanno anche il tab *CONFIGURAZIONE*, con le pagine degli strumenti *WorkTable*:
+
+- *Dati*: **Worktable Explorer**, **Importa esempi** (carica dati finti di prova, anagrafiche ed eventi;
+  ha il suo "?" con le istruzioni) e **Backup**;
+- *Integrazioni*: **Endpoints**, **MCP Checker** e **Strumenti**, per chi collega altri programmi;
+- *Sistema*: **Info server** e **Sicurezza**.
 
 ## Il percorso {#percorso}
 

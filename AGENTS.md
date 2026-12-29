@@ -23,7 +23,8 @@ Tests: [tests/README.md](tests/README.md).
 | `pre-accreditations-documents`, `event`, `event-by-service`, `event-by-overnight-stay` | PHP | documents and lists of an event | — |
 | `expired-events` | PHP | events no longer open | — |
 | `resource-manager` | SPA | permanent registry of volunteers, vehicles, materials, organizations | [`specs/resource-manager/`](specs/resource-manager/) |
-| `help` | PHP | version, links; example import of the `worktable` plugin | — |
+| `help` | PHP | version, links | — |
+| `config` | PHP, administrators | the pages of the `worktable` plugin (data, integrations, system), from its `wt_sections()`: none is written by hand; a new section has to be added to `$wtSections` | — |
 
 Event status is `Stato Preaccreditamento` of the sheet `EVENTI`: the home offers pre-accreditation only for
 `Aperto`.

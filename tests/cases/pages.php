@@ -57,3 +57,19 @@ test('pages: the home offers the open events, the archive keeps the past ones', 
     $archive = $app->login('admin1')->get('index.php?dashboard=expired-events')->body;
     check(str_contains($archive, 'Closed Past Event'), 'the past event is not in the archive');
 });
+
+test('pages: the configuration page leads to the pages of the worktable sections', function (TestApp $app) {
+    $admin = $app->login('admin1');
+    $body = $admin->get('index.php?dashboard=config')->body;
+    $pages = array('worktable-explorer', 'import-wizard', 'backup', 'endpoints', 'mcp-checker', 'tools',
+        'server-info', 'config');
+    foreach ($pages as $page) {
+        check(str_contains($body, "?dashboard=worktable--$page\""), "no button for $page");
+        $response = $admin->get("index.php?dashboard=worktable--$page");
+        same(200, $response->status, $page);
+        check(!str_contains($response->body, 'Dashboard not found'), "$page is not found");
+        check(preg_match('/<b>(Warning|Notice|Deprecated)<\/b>:(.{0,200})/s', $response->body, $m) === 0,
+            "$page shows a PHP error: " . trim(strip_tags($m[2] ?? '')));
+    }
+    check(!str_contains($body, 'worktable--help'), 'the help of worktable is there too');
+});

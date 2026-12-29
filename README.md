@@ -180,8 +180,8 @@ L'applicazione è su `https://www.example.com/app/preaccreditamenti/`.
 Le password iniziali non sono scritte qui e sono uguali in tutte le installazioni (le organizzazioni ne hanno
 una in comune): **vanno cambiate prima di dare accesso all'applicazione**.
 
-Per provare l'applicazione con dati di esempio, un amministratore usa **Configurazione → Importa dati
-esempio**.
+Per provare l'applicazione con dati di esempio, un amministratore usa **Configurazione → Importa
+esempi**.
 
 ---
 
