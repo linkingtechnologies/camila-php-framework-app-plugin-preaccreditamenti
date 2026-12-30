@@ -16,7 +16,7 @@ SPA a singolo step, nessun wizard. Caricamento unico al mount delle tre tabelle 
   Pranzo *                  |  Pernottamento *
   (* solo volontari)
 
-[KPI: # org | # volontari | # mezzi | # materiali]  [🔍 Cerca org…] [Riepilogo | Dettaglio] [↺]
+[KPI: # org | # volontari | # mezzi | # materiali]  [🔍 Cerca org…] [Riepilogo | Dettaglio] [Esporta in Excel] [↺]
 ──────────────────────────────────────────────────────
 Modalità RIEPILOGO:
   tabella compatta (Org | Prov | Vol | Mezzi | Mat) — nessuna colonna "Tot"
@@ -236,6 +236,15 @@ Corpo espanso — tre sezioni opzionali con `<thead>`:
 **Materiali** — colonne: ID/Codice | Categoria · Tipologia | Turno | Servizio
 
 `detailSubTable(rows, cols, headers=[])` accetta un terzo parametro opzionale per la riga `<thead>`.
+
+### 5.7 Esportazione in Excel
+
+Il pulsante scarica `riepilogo-<evento>_<AAAA-MM-GG>.xlsx`: le colonne Organizzazione, Codice, Prov,
+Vol, Mezzi, Mat e una riga per ogni organizzazione di `buildGroups()` (filtri e ricerca applicati).
+Il file è costruito nel browser con `views/shared/spreadsheet.js` e riletto prima di essere
+salvato. Il codice è scritto come testo, i contatori come numeri (zero compreso). Non c'è la
+riga dei totali, che finirebbe in mezzo ai dati quando si ordina il foglio. Il pulsante è
+disattivato durante il caricamento e senza organizzazioni.
 
 ## 6. WorkTableClient
 

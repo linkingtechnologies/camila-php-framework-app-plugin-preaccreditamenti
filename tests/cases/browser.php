@@ -65,8 +65,17 @@ test('browser: resources are pre-accredited for an event, and taken away again',
     pa_add_resources($app);
     $event = pa_add_event($app, 'Wizard Event');
 
-    $r = pa_browser($app, 'wizard.js', array('event' => $event, 'accredit' => true));
+    $xlsx = "{$app->dir}/summary.xlsx";
+    $r = pa_browser($app, 'wizard.js', array('event' => $event, 'accredit' => true, 'xlsx' => $xlsx));
     same(array(), $r['problems'], 'errors in the browser');
+    check(preg_match('/^riepilogo-Wizard-Event_\d{4}-\d{2}-\d{2}\.xlsx$/', $r['file']) === 1, "file name: {$r['file']}");
+    $zip = new ZipArchive();
+    check($zip->open($xlsx) === true, 'the export of the summary is not a zip');
+    // the texts and the numbers of the cells, in order; an empty cell is not written
+    preg_match_all('~(?:<t xml:space="preserve">|<v>)([^<]*)<~', $zip->getFromName('xl/worksheets/sheet1.xml'), $cells);
+    $zip->close();
+    same(array('Organizzazione', 'Codice', 'Prov', 'Vol', 'Mezzi', 'Mat', 'GRUPPO DI PROVA', 'ORG9001', '1', '1', '1'),
+        $cells[1], 'the cells of the export');
     foreach (array('volontari-evento' => array('codice-fiscale', 'RSSNNA80A41F205X'),
         'mezzi-evento' => array('targa', 'PR001VA'),
         'materiali-evento' => array('id-materiale', 'MAT-1')) as $sheet => list($key, $value)) {

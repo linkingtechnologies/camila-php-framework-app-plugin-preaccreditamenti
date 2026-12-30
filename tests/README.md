@@ -33,7 +33,7 @@ failure. The browser reaches the test server only.
 | `cases/pages.php` | every page opens without PHP errors, for an administrator and for an operator, only after signing in; "Configurazione" is refused to an operator; the home offers pre-accreditation for open events only, the archive keeps the past ones; only an administrator is offered to create an event |
 | `cases/pdf.php` | the accreditation form of an event is a PDF, for all shifts and for each one, with the organization codes the field camp computes (`CamilaCode`) |
 | `cases/browser.php`, `browser/pages.js` | every page starts, for an administrator and for an operator, with no script error or unexpected failed request |
-| `cases/browser.php`, `browser/wizard.js` | a volunteer, a vehicle and a piece of equipment are pre-accredited, show in the summary, and are taken away again |
+| `cases/browser.php`, `browser/wizard.js` | a volunteer, a vehicle and a piece of equipment are pre-accredited, show in the summary and in its Excel export, and are taken away again |
 | `cases/browser.php`, `browser/new-event.js` | an administrator creates an event from the home |
 
 `cases/00_helpers.php` holds what they share, `browser/lib.js` what the browser scripts share (the same

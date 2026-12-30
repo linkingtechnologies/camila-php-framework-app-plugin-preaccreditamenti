@@ -37,6 +37,13 @@ sono **unici**.
   **Benefici** e **Intolleranze**.
 - Mezzi e materiali: identificativo, categoria e tipologia, turno e servizio.
 
+## Esportare in Excel {#esporta}
+
+**Esporta in Excel**, accanto a **Riepilogo** e **Dettaglio**, scarica un file `.xlsx` con una
+riga per organizzazione: **Organizzazione**, **Codice**, **Prov**, **Vol**, **Mezzi** e
+**Mat**. Contiene le organizzazioni che vedi, con i filtri e la ricerca attivi, anche dalla vista
+**Dettaglio**. La riga dei totali non c'è, così nel foglio puoi ordinare e filtrare.
+
 ## Stampare il modulo di un turno {#stampa}
 
 Accanto a ogni turno, fra i filtri, l'icona della stampante (**Stampa modulo**) produce il

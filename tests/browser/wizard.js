@@ -40,5 +40,11 @@ run('admin1', async (page, input, problems, settled) => {
   await page.waitForLoadState('load');
   await settled();
   const summary = (await page.locator('#app').innerText()).replace(/\s+/g, ' ').slice(0, 600);
-  return { summary, problems: problems.slice(0, 5) };
+  let file = null;
+  if (input.accredit) {
+    const [download] = await Promise.all([page.waitForEvent('download'), button(/Esporta in Excel/).click()]);
+    await download.saveAs(input.xlsx);
+    file = download.suggestedFilename();
+  }
+  return { summary, file, problems: problems.slice(0, 5) };
 });

@@ -1,5 +1,7 @@
 // views/pre-accreditations-summary/index.js
 
+const VERSION = window.APP_CONFIG?.version || Date.now();
+
 function norm(s) {
   return String(s ?? "").trim().replace(/\s+/g, " ");
 }
@@ -50,6 +52,7 @@ export async function PreAccreditationsSummary({ client, html, render, root }) {
   let search = "";
   let viewMode = "summary";
   let expanded = new Set();
+  let exportError = null;
 
   function rerender() {
     render(view(), root);
@@ -178,6 +181,31 @@ export async function PreAccreditationsSummary({ client, html, render, root }) {
     return Object.values(map)
       .filter(g => !needle || g.name.toLowerCase().includes(needle))
       .sort((a, b) => a.name.localeCompare(b.name, "it"));
+  }
+
+  // The table of the summary, as filtered and searched: one row per organization.
+  // The file is built in the browser (views/shared/spreadsheet.js).
+  async function exportExcel() {
+    exportError = null;
+    try {
+      const sheet = await import(`../shared/spreadsheet.js?v=${VERSION}`);
+      const spec = {
+        headers: ["Organizzazione", "Codice", "Prov", "Vol", "Mezzi", "Mat"],
+        rows: buildGroups().map(g => [g.name, g.code, g.provincia, g.v.length, g.m.length, g.a.length]),
+        numeric: [false, false, false, true, true, true]   // a code keeps its leading zeros
+      };
+      const bytes = sheet.buildXlsx({ sheetName: "Riepilogo", ...spec });
+      const check = sheet.verifyXlsx(bytes, spec);
+      if (!check.ok) throw new Error(check.problems[0]);
+
+      const event = eventName.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "");
+      const today = new Date().toLocaleDateString("sv-SE");   // YYYY-MM-DD
+      sheet.saveBytes(bytes, `riepilogo-${event}_${today}.xlsx`);
+    } catch (e) {
+      console.warn("Excel export:", e);
+      exportError = e;
+    }
+    rerender();
   }
 
   function toggleTurno(t) {
@@ -565,11 +593,24 @@ export async function PreAccreditationsSummary({ client, html, render, root }) {
             </button>
           </div>
 
+          <button class="button is-small" title="Scarica in Excel (.xlsx) il riepilogo per organizzazione, con i filtri e la ricerca attivi"
+            @click=${exportExcel} ?disabled=${loading || groups.length === 0}>
+            <span class="icon"><i class="ri-file-excel-2-line"></i></span>
+            <span>Esporta in Excel</span>
+          </button>
+
           <button class="button is-small is-light" title="Ricarica" @click=${load} ?disabled=${loading}>
             <span class="icon"><i class="ri-refresh-line"></i></span>
           </button>
         </div>
       </div>
+
+      ${exportError ? html`
+        <div class="notification is-danger is-light mb-3">
+          <button class="delete" @click=${() => { exportError = null; rerender(); }}></button>
+          Non è stato possibile creare il file Excel.
+        </div>
+      ` : ""}
 
       <!-- risultati -->
       ${!loading && groups.length === 0 ? html`
